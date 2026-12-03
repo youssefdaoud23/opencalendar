@@ -10,6 +10,8 @@ import { countPending } from "@/features/dashboard/server/overview";
 import { hasInvalidCredentials } from "@/features/calendars/server/connections";
 import { getProfile } from "@/features/settings/server/service";
 import { requireUser } from "@/lib/auth/session";
+import { requestLocale } from "@/lib/i18n/server";
+import { translate } from "@/lib/i18n/messages";
 import { cn } from "@/lib/cn";
 import { requestTime } from "@/lib/clock";
 
@@ -62,6 +64,8 @@ function SidebarContent({
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
   const user = await requireUser();
   const db = getDb();
+  const locale = await requestLocale();
+  const t = (message: string) => translate(locale, message);
   const [profile, brokenCalendars, pending] = await Promise.all([
     getProfile(db, user.id),
     hasInvalidCredentials(db, user.id),
@@ -90,11 +94,11 @@ export default async function DashboardLayout({ children }: { children: ReactNod
           {brokenCalendars && (
             <Alert variant="destructive" className="max-w-3xl border-destructive/40 bg-destructive/10">
               <AlertDescription>
-                A calendar connection needs attention.{" "}
+                {t("A calendar connection needs attention.")}{" "}
                 <Link href="/settings/calendars" className="font-medium">
-                  Reconnect it
+                  {t("Reconnect it")}
                 </Link>{" "}
-                so your availability stays accurate.
+                {t("so your availability stays accurate.")}
               </AlertDescription>
             </Alert>
           )}

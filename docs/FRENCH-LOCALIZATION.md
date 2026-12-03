@@ -8,6 +8,10 @@
 - Initial coverage: dashboard navigation, profile preferences, authentication forms, team list/detail headings, team invitation and host forms, month/week-view calendar, booking preferences, public booking details form, team availability grid and invitation acceptance.
 - Tests added for language selection, normalization and fallback, and French profile validation.
 
+## Phase 2 — incremental coverage
+
+- Localized calendar settings page headings, connection feedback, summary and empty state, plus dashboard reconnect alert. Nested connection controls and provider configuration hints still need localization.
+
 ## Remaining work
 
 - Complete all dashboard, availability, administration, integration, event editing and public booking screens (including layout selector, errors, confirmations and reschedules).

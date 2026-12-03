@@ -9,6 +9,8 @@ import { ConnectMenu, ConnectProvider, ConnectStatus, ConnectTiles } from "@/fea
 import { calendarsSummary, plural } from "@/features/calendars/components/display";
 import { listConnections } from "@/features/calendars/server/connections";
 import { requireUser } from "@/lib/auth/session";
+import { requestLocale } from "@/lib/i18n/server";
+import { translate } from "@/lib/i18n/messages";
 import { getEnv } from "@/lib/env";
 import { listProviders } from "@/lib/integrations/registry";
 
@@ -35,6 +37,8 @@ function SummaryTile({ label, children }: { label: string; children: ReactNode }
 
 export default async function CalendarsPage({ searchParams }: PageProps<"/settings/calendars">) {
   const user = await requireUser();
+  const locale = await requestLocale();
+  const t = (message: string) => translate(locale, message);
   const env = getEnv();
   const params = await searchParams;
   const connections = await listConnections(getDb(), user.id);
@@ -49,36 +53,36 @@ export default async function CalendarsPage({ searchParams }: PageProps<"/settin
     <ConnectProvider>
       <div className={PAGE_CLASS}>
         <PageHeader
-          title="Calendars"
-          description="Busy times in these calendars block your slots, and new bookings are written to one of them."
+          title={t("Calendars")}
+          description={t("Busy times in these calendars block your slots, and new bookings are written to one of them.")}
           actions={<ConnectMenu oauth={oauthTiles} />}
         />
         {typeof params.connected === "string" && (
           <Alert variant="success">
-            <AlertDescription>Connected.</AlertDescription>
+            <AlertDescription>{t("Connected.")}</AlertDescription>
           </Alert>
         )}
         {typeof params.error === "string" && (
           <Alert variant="destructive">
-            <AlertDescription>{ERRORS[params.error] ?? "Something went wrong."}</AlertDescription>
+            <AlertDescription>{t(ERRORS[params.error] ?? "Something went wrong.").trim()}</AlertDescription>
           </Alert>
         )}
         <ConnectStatus />
 
         {connections.length === 0 ? (
           <div className="rounded-[12px] border border-border bg-card p-5 text-sm text-muted-foreground">
-            No calendars connected yet. Connect one below so its busy times block your slots.
+            {t("No calendars connected yet. Connect one below so its busy times block your slots.")}
           </div>
         ) : (
           <>
-            <section aria-label="Summary" className="grid gap-2.5 sm:grid-cols-3 md:gap-4">
-              <SummaryTile label="Checked for conflicts">{plural(summary.checked, "calendar")}</SummaryTile>
-              <SummaryTile label="New bookings go to">
-                {summary.destination ? <span className="truncate">{summary.destination}</span> : <span className="text-muted-foreground">Not set</span>}
+            <section aria-label={t("Summary")} className="grid gap-2.5 sm:grid-cols-3 md:gap-4">
+              <SummaryTile label={t("Checked for conflicts")}>{locale === "fr" ? `${summary.checked} calendrier${summary.checked === 1 ? "" : "s"}` : plural(summary.checked, "calendar")}</SummaryTile>
+              <SummaryTile label={t("New bookings go to")}>
+                {summary.destination ? <span className="truncate">{summary.destination}</span> : <span className="text-muted-foreground">{t("Not set")}</span>}
               </SummaryTile>
-              <SummaryTile label="Connections">
+              <SummaryTile label={t("Connections")}>
                 {summary.connections}
-                {summary.needsAttention > 0 && <Badge variant="warning">{summary.needsAttention} needs attention</Badge>}
+                {summary.needsAttention > 0 && <Badge variant="warning">{summary.needsAttention} {locale === "fr" ? "à vérifier" : "needs attention"}</Badge>}
               </SummaryTile>
             </section>
             <CalendarAccounts connections={connections} oauthProviders={oauthProviders.map(({ provider }) => provider.id)} />
@@ -87,7 +91,7 @@ export default async function CalendarsPage({ searchParams }: PageProps<"/settin
 
         <section id="connect" aria-labelledby="connect-title" className="flex scroll-mt-6 flex-col gap-3">
           <h2 id="connect-title" className="text-base font-semibold">
-            {connections.length === 0 ? "Connect a calendar" : "Connect another calendar"}
+            {t(connections.length === 0 ? "Connect a calendar" : "Connect another calendar")}
           </h2>
           <ConnectTiles oauth={oauthTiles} />
           {isAdmin &&
