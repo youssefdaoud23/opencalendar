@@ -22,6 +22,10 @@ No license keys, no telemetry.
 
 </div>
 
+## Fork deployment and maintenance
+
+See the [MacMini deployment runbook](./docs/MACMINI-DEPLOYMENT.md) for stable and staging setup, SMTP/OAuth, updates, database recovery, and the planned single-instance multilingual rollout.
+
 ## Why OpenCalendar
 
 An alternative to Cal.com and Calendly that you run on your own server.
