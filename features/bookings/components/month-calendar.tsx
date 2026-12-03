@@ -1,6 +1,6 @@
 "use client";
 
-import { translate } from "@/lib/i18n/messages";
+import { useTranslation } from "@/lib/i18n/provider";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { type ReactNode, useEffect, useRef } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -43,7 +43,7 @@ type Props = {
 export function MonthCalendar(props: Props) {
   const { month, prefs, byDate, selectedDate, today } = props;
   const locale = prefs.locale;
-  const t = (message: string) => translate(locale, message);
+  const t = useTranslation();
   const days = monthDays(month);
   const leading = (weekdayOf(days[0]) - props.weekStart + 7) % 7;
   const weekdayNames = Array.from({ length: 7 }, (_, i) =>
@@ -126,7 +126,7 @@ export function MonthCalendar(props: Props) {
         )}
         {props.loadError && (
           <Alert variant="destructive" className="mt-3">
-            <AlertDescription>{props.loadError}</AlertDescription>
+            <AlertDescription>{t(props.loadError)}</AlertDescription>
           </Alert>
         )}
         {!props.loading && !props.loadError && props.empty && (

@@ -19,7 +19,7 @@ export type SendEmail = (request: EmailRequest) => Promise<void>;
 
 export type AuthDeps = {
   db: Database;
-  env: Pick<Env, "APP_URL" | "AUTH_SECRET" | "SIGNUP_MODE" | "TRUSTED_PROXIES" | "oauth">;
+  env: Pick<Env, "APP_URL" | "AUTH_SECRET" | "SIGNUP_MODE" | "TRUSTED_PROXIES" | "oauth"> & Partial<Pick<Env, "DEFAULT_LOCALE">>;
   sendEmail: SendEmail;
 };
 
@@ -109,7 +109,7 @@ export function createAuth({ db, env, sendEmail }: AuthDeps) {
       additionalFields: {
         username: { type: "string", required: false, input: false },
         timeZone: { type: "string", required: false, defaultValue: "UTC", input: false },
-        locale: { type: "string", required: false, defaultValue: env.DEFAULT_LOCALE, input: false },
+        locale: { type: "string", required: false, defaultValue: env.DEFAULT_LOCALE ?? "en", input: false },
         weekStart: { type: "number", required: false, defaultValue: 1, input: false },
         timeFormat: { type: "number", required: false, defaultValue: 24, input: false },
         role: { type: "string", required: false, defaultValue: "user", input: false },

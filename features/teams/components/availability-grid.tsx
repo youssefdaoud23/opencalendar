@@ -1,3 +1,4 @@
+import { translate } from "@/lib/i18n/messages";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { addDays, formatDate, type LocalDate, wallToUtc } from "@/lib/availability/tz";
 import type { Interval } from "@/lib/availability/types";
@@ -27,33 +28,36 @@ export function AvailabilityGrid({
   firstDay,
   days,
   timeZone,
+  locale = "en",
 }: {
   members: MemberAvailability[];
   firstDay: LocalDate;
   days: number;
   timeZone: string;
+  locale?: string;
 }) {
+  const t = (message: string) => translate(locale, message);
   const dayList = Array.from({ length: days }, (_, i) => addDays(firstDay, i));
   return (
     <div className="flex flex-col gap-4 overflow-x-auto">
       <div className="flex items-center gap-4 text-xs text-muted-foreground">
         <span className="flex items-center gap-1">
-          <span className="inline-block h-3 w-3 rounded-sm bg-success/30" aria-hidden /> Working hours
+          <span className="inline-block h-3 w-3 rounded-sm bg-success/30" aria-hidden /> {t("Working hours")}
         </span>
         <span className="flex items-center gap-1">
-          <span className="inline-block h-3 w-3 rounded-sm bg-foreground/70" aria-hidden /> Busy
+          <span className="inline-block h-3 w-3 rounded-sm bg-foreground/70" aria-hidden /> {t("Busy")}
         </span>
-        <span>Times in {timeZone.replaceAll("_", " ")}</span>
+        <span>{t("Times in")} {timeZone.replaceAll("_", " ")}</span>
       </div>
       <Table className="min-w-[40rem] border-separate border-spacing-y-2">
         <TableHeader>
           <TableRow className="border-0 hover:bg-transparent">
             <TableHead scope="col" className="h-auto w-32 px-0">
-              Member
+              {t("Member")}
             </TableHead>
             {dayList.map((d) => (
               <TableHead key={formatDate(d)} scope="col" className="h-auto px-0 pr-2">
-                {new Intl.DateTimeFormat("en", {
+                {new Intl.DateTimeFormat(locale, {
                   weekday: "short",
                   month: "short",
                   day: "numeric",
@@ -73,15 +77,15 @@ export function AvailabilityGrid({
             <TableRow key={m.userId} className="border-0 hover:bg-transparent">
               <TableHead scope="row" className="h-auto px-0 pr-2 font-normal whitespace-normal">
                 {m.name}
-                {!m.timeZone && <span className="block text-xs text-muted-foreground">No schedule</span>}
+                {!m.timeZone && <span className="block text-xs text-muted-foreground">{t("No schedule")}</span>}
               </TableHead>
               {dayList.map((d) => {
                 const dayStart = wallToUtc(d, 0, timeZone);
                 const dayEnd = wallToUtc(addDays(d, 1), 0, timeZone);
                 const busy = m.busy.filter((b) => b.end > dayStart && b.start < dayEnd);
                 const label = busy.length
-                  ? `Busy ${busy.map((b) => `${timeLabel(Math.max(b.start, dayStart), timeZone)}–${timeLabel(Math.min(b.end, dayEnd), timeZone)}`).join(", ")}`
-                  : "No busy time";
+                  ? `${t("Busy")} ${busy.map((b) => `${timeLabel(Math.max(b.start, dayStart), timeZone)}–${timeLabel(Math.min(b.end, dayEnd), timeZone)}`).join(", ")}`
+                  : t("No busy time");
                 return (
                   <TableCell key={formatDate(d)} className="p-0 pr-2">
                     <div

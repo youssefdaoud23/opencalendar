@@ -58,11 +58,11 @@ export default async function TeamsPage() {
       {teams.length === 0 && <p className="text-sm text-muted-foreground">{t("You’re not in a team yet.")}</p>}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {teams.map((t) => (
-          <TeamCardView key={t.id} team={t} />
+          <TeamCardView key={t.id} team={t} locale={user.locale ?? "en"} />
         ))}
-        <CreateTeamCard action={createTeamAction} appUrl={getEnv().APP_URL} />
+        <CreateTeamCard action={createTeamAction} appUrl={getEnv().APP_URL} locale={user.locale ?? "en"} />
       </div>
-      {managed && <MembersTable teamId={managed.id} teamName={managed.name} members={members} />}
+      {managed && <MembersTable teamId={managed.id} teamName={managed.name} members={members} locale={user.locale ?? "en"} />}
     </div>
   );
 }

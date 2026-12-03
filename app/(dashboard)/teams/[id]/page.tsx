@@ -86,7 +86,7 @@ export default async function TeamPage({ params }: PageProps<"/teams/[id]">) {
               <span className="font-mono text-xs">/team/{team.slug}</span>
               <span aria-hidden>·</span>
               <span>{t("Your role:")}</span>
-              <RolePill role={team.role} />
+              <RolePill role={team.role} locale={user.locale ?? "en"} />
             </span>
           }
           actions={

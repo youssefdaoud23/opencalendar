@@ -1,3 +1,4 @@
+import { translate } from "@/lib/i18n/messages";
 import type { Metadata } from "next";
 import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
@@ -31,6 +32,8 @@ export default async function TeamAvailabilityPage({ params, searchParams }: Pag
   const { id } = await params;
   const query = await searchParams;
   const user = await requireUser();
+  const locale = user.locale ?? "en";
+  const t = (message: string) => translate(locale, message);
   const db = getDb();
   const team = await orNotFound(getTeam(db, user.id, id));
   const timeZone = user.timeZone && isValidTimeZone(user.timeZone) ? user.timeZone : "UTC";
@@ -77,32 +80,32 @@ export default async function TeamAvailabilityPage({ params, searchParams }: Pag
           {team.name}
         </Link>
         <PageHeader
-          title="Team availability"
-          description={`Working hours and busy time for everyone in ${team.name}, in ${timeZone.replaceAll("_", " ")}.`}
+          title={t("Team availability")}
+          description={locale === "fr" ? `Horaires de travail et créneaux occupés des membres de ${team.name}, dans le fuseau ${timeZone.replaceAll("_", " ")}.` : `Working hours and busy time for everyone in ${team.name}, in ${timeZone.replaceAll("_", " ")}.`}
         />
       </div>
-      <nav aria-label="Period" className="flex flex-wrap items-center justify-between gap-2">
+      <nav aria-label={t("Period")} className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex gap-2">
           <Button asChild variant="outline" className="h-11 rounded-md bg-card px-3.5 text-[13px] md:h-9">
             <Link href={link(formatDate(addDays(first, -days)), view)}>
               <ChevronLeft aria-hidden />
-              Previous
+              {t("Previous")}
             </Link>
           </Button>
           <Button asChild variant="outline" className="h-11 rounded-md bg-card px-3.5 text-[13px] md:h-9">
             <Link href={link(formatDate(addDays(first, days)), view)}>
-              Next
+              {t("Next")}
               <ChevronRight aria-hidden />
             </Link>
           </Button>
         </div>
         <div className="flex gap-0.5 rounded-md bg-muted p-0.5">
-          {segment("day", "Day")}
-          {segment("week", "Week")}
+          {segment("day", t("Day"))}
+          {segment("week", t("Week"))}
         </div>
       </nav>
       <Card className="gap-0 px-4 py-4 md:px-5 md:py-[18px]">
-        <AvailabilityGrid members={members} firstDay={first} days={days} timeZone={timeZone} />
+        <AvailabilityGrid members={members} firstDay={first} days={days} timeZone={timeZone} locale={locale} />
       </Card>
     </div>
   );
