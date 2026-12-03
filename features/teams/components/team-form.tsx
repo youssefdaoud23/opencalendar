@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/lib/i18n/provider";
+
 import { useState } from "react";
 import { FormField } from "@/components/form-field";
 import { Input } from "@/components/ui/input";
@@ -24,6 +26,7 @@ export function TeamForm({
   /** One field per row (narrow cards). */
   stacked?: boolean;
 }) {
+  const t = useTranslation();
   const [values, setValues] = useState<TeamValues>(initial ?? { name: "", slug: "", logoUrl: "", brandColor: "" });
   const [slugTouched, setSlugTouched] = useState(Boolean(initial));
   const set = (patch: Partial<TeamValues>) => setValues((v) => ({ ...v, ...patch }));
@@ -31,7 +34,7 @@ export function TeamForm({
     <PayloadForm action={action} payload={values} submitLabel={submitLabel}>
       {(errors) => (
         <div className={stacked ? "grid gap-4" : "grid gap-4 sm:grid-cols-2"}>
-          <FormField label="Team name" htmlFor="team-name" error={errors.name}>
+          <FormField label={t("Team name")} htmlFor="team-name" error={errors.name}>
             <Input
               id="team-name"
               value={values.name}
@@ -41,7 +44,7 @@ export function TeamForm({
             />
           </FormField>
           <FormField
-            label="Team URL"
+            label={t("Team URL")}
             htmlFor="team-slug"
             error={errors.slug}
             hint={`${appUrl}/team/${values.slug || "…"}`}
@@ -59,7 +62,7 @@ export function TeamForm({
           </FormField>
           {initial && (
             <>
-              <FormField label="Logo URL" htmlFor="team-logo" error={errors.logoUrl} hint="Optional, https:// only.">
+              <FormField label={t("Logo URL")} htmlFor="team-logo" error={errors.logoUrl} hint={t("Optional, https:// only.")}>
                 <Input
                   id="team-logo"
                   value={values.logoUrl}
@@ -68,10 +71,10 @@ export function TeamForm({
                 />
               </FormField>
               <FormField
-                label="Brand color"
+                label={t("Brand color")}
                 htmlFor="team-color"
                 error={errors.brandColor}
-                hint="Optional, e.g. #2563eb."
+                hint={t("Optional, e.g. #2563eb.")}
               >
                 <Input
                   id="team-color"

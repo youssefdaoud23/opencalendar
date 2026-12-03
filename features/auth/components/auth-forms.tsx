@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/lib/i18n/provider";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
@@ -15,9 +17,10 @@ import { authClient } from "@/lib/auth/client";
 type Status = { tone: "error" | "success"; message: string } | null;
 
 function StatusAlert({ status }: { status: NonNullable<Status> }) {
+  const t = useTranslation();
   return (
     <Alert variant={status.tone === "error" ? "destructive" : "success"}>
-      <AlertDescription>{status.message}</AlertDescription>
+      <AlertDescription>{t(status.message)}</AlertDescription>
     </Alert>
   );
 }
@@ -64,6 +67,7 @@ export type SocialProvider = "google" | "microsoft";
 const PROVIDER_LABELS: Record<SocialProvider, string> = { google: "Google", microsoft: "Microsoft" };
 
 function SocialButtons({ providers, next = "/dashboard" }: { providers: SocialProvider[]; next?: string }) {
+  const t = useTranslation();
   if (providers.length === 0) return null;
   return (
     <div className="flex flex-col gap-2">
@@ -74,17 +78,18 @@ function SocialButtons({ providers, next = "/dashboard" }: { providers: SocialPr
           variant="outline"
           onClick={() => authClient.signIn.social({ provider, callbackURL: next })}
         >
-          Continue with {PROVIDER_LABELS[provider]}
+          {t("Continue with")} {PROVIDER_LABELS[provider]}
         </Button>
       ))}
       <div className="my-2 flex items-center gap-3 text-xs text-muted-foreground">
-        <Separator className="flex-1" /> or <Separator className="flex-1" />
+        <Separator className="flex-1" /> {t("or")} <Separator className="flex-1" />
       </div>
     </div>
   );
 }
 
 export function LoginForm({ providers, next = "/dashboard" }: { providers: SocialProvider[]; next?: string }) {
+  const t = useTranslation();
   const router = useRouter();
   const [mode, setMode] = useState<"password" | "magic">("password");
   const { pending, status, run } = useSubmit();
@@ -111,35 +116,35 @@ export function LoginForm({ providers, next = "/dashboard" }: { providers: Socia
 
   return (
     <Card>
-      <AuthCardHeader title="Sign in" description="Welcome back." />
+      <AuthCardHeader title={t("Sign in")} description={t("Welcome back.")} />
       <CardContent className="flex flex-col gap-5">
         <SocialButtons providers={providers} next={next} />
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
-          <FormField label="Email" htmlFor="email">
+          <FormField label={t("Email")} htmlFor="email">
             <Input id="email" name="email" type="email" autoComplete="email" required />
           </FormField>
           {mode === "password" && (
-            <FormField label="Password" htmlFor="password">
+            <FormField label={t("Password")} htmlFor="password">
               <Input id="password" name="password" type="password" autoComplete="current-password" required />
             </FormField>
           )}
           {status && <StatusAlert status={status} />}
           <Button type="submit" disabled={pending}>
             {pending && <Spinner />}
-            {pending ? "Please wait…" : mode === "password" ? "Sign in" : "Email me a sign-in link"}
+            {pending ? t("Please wait…") : mode === "password" ? t("Sign in") : t("Email me a sign-in link")}
           </Button>
         </form>
         <div className="flex flex-col items-center gap-1 text-center text-sm">
           <Button type="button" variant="link" className="text-muted-foreground" onClick={() => setMode(mode === "password" ? "magic" : "password")}>
-            {mode === "password" ? "Sign in with an email link instead" : "Sign in with a password instead"}
+            {mode === "password" ? t("Sign in with an email link instead") : t("Sign in with a password instead")}
           </Button>
           <Button asChild variant="link" className="text-muted-foreground">
-            <Link href="/forgot-password">Forgot your password?</Link>
+            <Link href="/forgot-password">{t("Forgot your password?")}</Link>
           </Button>
           <p className="text-muted-foreground">
-            No account?{" "}
+            {t("No account?")}{" "}
             <Link href="/signup" className="font-medium text-foreground underline-offset-4 hover:underline">
-              Sign up
+              {t("Sign up")}
             </Link>
           </p>
         </div>
@@ -149,6 +154,7 @@ export function LoginForm({ providers, next = "/dashboard" }: { providers: Socia
 }
 
 export function SignupForm({ providers }: { providers: SocialProvider[] }) {
+  const t = useTranslation();
   const router = useRouter();
   const { pending, status, run } = useSubmit();
 
@@ -170,29 +176,29 @@ export function SignupForm({ providers }: { providers: SocialProvider[] }) {
 
   return (
     <Card>
-      <AuthCardHeader title="Create your account" description="Start sharing your booking link in minutes." />
+      <AuthCardHeader title={t("Create your account")} description={t("Start sharing your booking link in minutes.")} />
       <CardContent className="flex flex-col gap-5">
         <SocialButtons providers={providers} />
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
-          <FormField label="Name" htmlFor="name">
+          <FormField label={t("Name")} htmlFor="name">
             <Input id="name" name="name" autoComplete="name" required maxLength={100} />
           </FormField>
-          <FormField label="Email" htmlFor="email">
+          <FormField label={t("Email")} htmlFor="email">
             <Input id="email" name="email" type="email" autoComplete="email" required />
           </FormField>
-          <FormField label="Password" htmlFor="password" hint="At least 10 characters.">
+          <FormField label={t("Password")} htmlFor="password" hint={t("At least 10 characters.")}>
             <Input id="password" name="password" type="password" autoComplete="new-password" minLength={10} required />
           </FormField>
           {status && <StatusAlert status={status} />}
           <Button type="submit" disabled={pending}>
             {pending && <Spinner />}
-            {pending ? "Creating account…" : "Create account"}
+            {pending ? t("Creating account…") : t("Create account")}
           </Button>
         </form>
         <p className="text-center text-sm text-muted-foreground">
-          Already have an account?{" "}
+          {t("Already have an account?")}{" "}
           <Link href="/login" className="font-medium text-foreground underline-offset-4 hover:underline">
-            Sign in
+            {t("Sign in")}
           </Link>
         </p>
       </CardContent>
@@ -201,6 +207,7 @@ export function SignupForm({ providers }: { providers: SocialProvider[] }) {
 }
 
 export function ForgotPasswordForm() {
+  const t = useTranslation();
   const { pending, status, run } = useSubmit();
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -214,10 +221,10 @@ export function ForgotPasswordForm() {
   };
   return (
     <Card>
-      <AuthCardHeader title="Reset your password" description="We'll email you a link to choose a new one." />
+      <AuthCardHeader title={t("Reset your password")} description={t("We'll email you a link to choose a new one.")} />
       <CardContent className="flex flex-col gap-5">
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
-          <FormField label="Email" htmlFor="email">
+          <FormField label={t("Email")} htmlFor="email">
             <Input id="email" name="email" type="email" autoComplete="email" required />
           </FormField>
           {status && <StatusAlert status={status} />}
@@ -227,7 +234,7 @@ export function ForgotPasswordForm() {
           </Button>
         </form>
         <Button asChild variant="link" className="self-center text-muted-foreground">
-          <Link href="/login">Back to sign in</Link>
+          <Link href="/login">{t("Back to sign in")}</Link>
         </Button>
       </CardContent>
     </Card>
@@ -235,6 +242,7 @@ export function ForgotPasswordForm() {
 }
 
 export function ResetPasswordForm({ token }: { token: string | null }) {
+  const t = useTranslation();
   const router = useRouter();
   const { pending, status, run } = useSubmit();
   if (!token) return <StatusAlert status={{ tone: "error", message: "This reset link is invalid or has expired. Request a new one." }} />;
@@ -250,10 +258,10 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
   };
   return (
     <Card>
-      <AuthCardHeader title="Choose a new password" />
+      <AuthCardHeader title={t("Choose a new password")} />
       <CardContent>
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
-          <FormField label="New password" htmlFor="password" hint="At least 10 characters.">
+          <FormField label={t("New password")} htmlFor="password" hint={t("At least 10 characters.")}>
             <Input id="password" name="password" type="password" autoComplete="new-password" minLength={10} required />
           </FormField>
           {status && <StatusAlert status={status} />}

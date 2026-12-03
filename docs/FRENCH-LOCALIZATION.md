@@ -1,0 +1,19 @@
+# French localization for the fork
+
+## Phase 1 — initial implementation (review required)
+
+- Persist French using the existing user locale field; no database migration. Existing English and Turkish formatting settings remain supported.
+- Optional runtime `DEFAULT_LOCALE=fr` sets the default for new accounts and unsupported browser languages. Anonymous visitors use their supported browser language; existing accounts use their saved preference.
+- Explicit English-to-French message catalog with English fallback. Do not translate arbitrary event titles, roles used as machine identifiers, URLs, or user-generated text.
+- Initial coverage: dashboard navigation, profile preferences, authentication forms, team list/detail headings, team invitation and host forms, month-view calendar and booking preferences.
+- Tests added for language selection, normalization and fallback, and French profile validation.
+
+## Remaining work
+
+- Complete all dashboard, availability, administration, integration, event editing and public booking screens (including week and column layouts, forms, errors, confirmations and reschedules).
+- Translate transactional emails based on recipient locale (not the operator’s locale); ensure invitation, booking, cancellation, reschedule and password flows work with ICS and provider integrations.
+- Localize accessibility labels, dynamic messages and pluralization, then migrate source strings to stable ICU keys/next-intl if needed; retain Turkish formatting and English fallback.
+- Run full lint/typecheck/unit/integration/E2E suites; test language changes, auth, anonymous French booking, team invitations, calendar connection, collective bookings, and English regressions in a separate instance before deployment.
+- Build the fork's image rather than pulling upstream; set SOURCE_URL to the fork. Do not change secrets or the PostgreSQL volume during rollout.
+
+This is incremental localization, not a fully French release. No production deployment is part of this branch.

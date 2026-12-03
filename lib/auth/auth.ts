@@ -109,7 +109,7 @@ export function createAuth({ db, env, sendEmail }: AuthDeps) {
       additionalFields: {
         username: { type: "string", required: false, input: false },
         timeZone: { type: "string", required: false, defaultValue: "UTC", input: false },
-        locale: { type: "string", required: false, defaultValue: "en", input: false },
+        locale: { type: "string", required: false, defaultValue: env.DEFAULT_LOCALE, input: false },
         weekStart: { type: "number", required: false, defaultValue: 1, input: false },
         timeFormat: { type: "number", required: false, defaultValue: 24, input: false },
         role: { type: "string", required: false, defaultValue: "user", input: false },

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/lib/i18n/provider";
+
 import { type ComponentProps, type ReactNode, useActionState, useRef } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
@@ -42,6 +44,7 @@ export function PayloadForm({
   submitAriaLabel,
   confirm,
 }: Props) {
+  const t = useTranslation();
   const [state, formAction, pending] = useActionState(action, idle);
   const formRef = useRef<HTMLFormElement>(null);
   const errors = state.fieldErrors ?? {};
@@ -60,18 +63,18 @@ export function PayloadForm({
             <AlertDialogTrigger asChild>
               <Button type="button" variant={variant} disabled={pending} aria-label={submitAriaLabel}>
                 {pending && <Spinner />}
-                {pending ? "Saving…" : submitLabel}
+                {pending ? t("Saving…") : t(submitLabel)}
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
                 <AlertDialogTitle>{confirm.title}</AlertDialogTitle>
-                <AlertDialogDescription>{confirm.description}</AlertDialogDescription>
+                <AlertDialogDescription>{t(confirm.description)}</AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
                 <AlertDialogAction variant="destructive" onClick={() => formRef.current?.requestSubmit()}>
-                  {confirm.action}
+                  {t(confirm.action)}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
@@ -79,12 +82,12 @@ export function PayloadForm({
         ) : (
           <Button type="submit" variant={variant} disabled={pending} aria-label={submitAriaLabel}>
             {pending && <Spinner />}
-            {pending ? "Saving…" : submitLabel}
+            {pending ? t("Saving…") : t(submitLabel)}
           </Button>
         )}
         {state.message && (
           <Alert variant={state.status === "error" ? "destructive" : "success"} className="w-auto">
-            <AlertDescription>{state.message}</AlertDescription>
+            <AlertDescription>{t(state.message)}</AlertDescription>
           </Alert>
         )}
       </div>

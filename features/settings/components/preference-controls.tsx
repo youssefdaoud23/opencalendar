@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/lib/i18n/provider";
+
 import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/cn";
@@ -34,10 +36,11 @@ type TimeFormatProps = {
 
 /** 12/24-hour segmented control (a radio group submitting `timeFormat`). */
 export function TimeFormatField({ defaultValue, onValueChange, invalid }: TimeFormatProps) {
+  const t = useTranslation();
   return (
     <div className="flex flex-col gap-1.5">
       <span id="timeFormat-label" className="text-[13px] font-medium">
-        Time format
+        {t("Time format")}
       </span>
       <RadioGroupPrimitive.Root
         // Keyed on the saved value: see SelectField in profile-form.tsx.
@@ -50,10 +53,10 @@ export function TimeFormatField({ defaultValue, onValueChange, invalid }: TimeFo
         className="grid grid-cols-2 gap-1 rounded-[10px] bg-muted p-[3px]"
       >
         <RadioGroupPrimitive.Item value="12" className={segmentClass}>
-          12-hour <span className="text-muted-foreground">2:30 PM</span>
+          {t("12-hour")} <span className="text-muted-foreground">2:30 PM</span>
         </RadioGroupPrimitive.Item>
         <RadioGroupPrimitive.Item value="24" className={segmentClass}>
-          24-hour <span className="text-muted-foreground">14:30</span>
+          {t("24-hour")} <span className="text-muted-foreground">14:30</span>
         </RadioGroupPrimitive.Item>
       </RadioGroupPrimitive.Root>
     </div>
@@ -104,13 +107,14 @@ const THEME_TILES = [
 
 /** System / Light / Dark tiles with mini previews (a radio group submitting `theme`). */
 export function ThemeTiles({ defaultValue, onValueChange }: { defaultValue: string; onValueChange: () => void }) {
+  const t = useTranslation();
   return (
     <RadioGroupPrimitive.Root
       key={defaultValue}
       name="theme"
       defaultValue={defaultValue}
       onValueChange={onValueChange}
-      aria-label="Theme"
+      aria-label={t("Theme")}
       className="grid grid-cols-3 gap-2 px-3 py-3 sm:gap-4 md:px-6 md:py-5"
     >
       {THEME_TILES.map((tile) => (
@@ -120,7 +124,7 @@ export function ThemeTiles({ defaultValue, onValueChange }: { defaultValue: stri
           className="flex min-w-0 flex-col gap-2.5 rounded-[12px] border-2 border-transparent p-1.5 text-left text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=checked]:border-highlight sm:p-2.5"
         >
           {tile.preview}
-          <span className="px-0.5">{tile.label}</span>
+          <span className="px-0.5">{t(tile.label)}</span>
         </RadioGroupPrimitive.Item>
       ))}
     </RadioGroupPrimitive.Root>
