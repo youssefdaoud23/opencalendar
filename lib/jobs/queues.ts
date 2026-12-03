@@ -35,7 +35,7 @@ export const emailContent = z.discriminatedUnion("template", [
   z.object({ template: z.literal("reset-password"), props: z.object({ name, url }) }),
   z.object({ template: z.literal("magic-link"), props: z.object({ url }) }),
   /** TEAM-002: the link only opens the dashboard; accepting needs the invited, verified email. */
-  z.object({ template: z.literal("team-invitation"), props: z.object({ teamName: name, inviterName: name, role: z.enum(["owner", "admin", "member"]), url }) }),
+  z.object({ template: z.literal("team-invitation"), props: z.object({ teamName: name, inviterName: name, role: z.enum(["owner", "admin", "member"]), url, locale: z.enum(["en", "fr", "tr"]).optional() }) }),
   z.object({
     template: z.literal("booking-scheduled"),
     props: bookingView.extend({

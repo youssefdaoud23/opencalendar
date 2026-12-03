@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/lib/i18n/provider";
+
 import { useTransition } from "react";
 import {
   AlertDialog,
@@ -17,21 +19,22 @@ import { disconnectAction } from "../server/actions";
 
 /** Ghost "Disconnect" button with an AlertDialog confirmation. */
 export function DisconnectButton({ credentialId, name }: { credentialId: string; name: string }) {
+  const t = useTranslation();
   const [pending, startTransition] = useTransition();
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button type="button" variant="ghost" className="h-9 rounded-md px-3 text-[13px] text-muted-foreground" aria-label={`Disconnect ${name}`}>
-          Disconnect
+        <Button type="button" variant="ghost" className="h-9 rounded-md px-3 text-[13px] text-muted-foreground" aria-label={t("Disconnect {name}").replace("{name}", name)}>
+          {t("Disconnect")}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Disconnect {name}?</AlertDialogTitle>
-          <AlertDialogDescription>Its calendars stop blocking your slots and new bookings are no longer added to them.</AlertDialogDescription>
+          <AlertDialogTitle>{t("Disconnect {name}?").replace("{name}", name)}</AlertDialogTitle>
+          <AlertDialogDescription>{t("Its calendars stop blocking your slots and new bookings are no longer added to them.")}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel className="h-10 rounded-md">Cancel</AlertDialogCancel>
+          <AlertDialogCancel className="h-10 rounded-md">{t("Cancel")}</AlertDialogCancel>
           <Button
             type="button"
             disabled={pending}
@@ -39,7 +42,7 @@ export function DisconnectButton({ credentialId, name }: { credentialId: string;
             onClick={() => startTransition(() => disconnectAction(credentialId))}
           >
             {pending && <Spinner />}
-            Disconnect
+            {t("Disconnect")}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

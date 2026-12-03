@@ -32,9 +32,9 @@ const buttonStyle = (b: EmailBranding): CSSProperties => ({
   padding: "10px 18px",
 });
 
-function Layout(props: { branding: EmailBranding; preview: string; heading: string; footer?: string; children: React.ReactNode }) {
+function Layout(props: { branding: EmailBranding; preview: string; heading: string; footer?: string; locale?: string; children: React.ReactNode }) {
   return (
-    <Html lang="en">
+    <Html lang={props.locale === "fr" ? "fr" : "en"}>
       <Head />
       <Preview>{props.preview}</Preview>
       <Body style={styles.body}>
@@ -50,15 +50,18 @@ function Layout(props: { branding: EmailBranding; preview: string; heading: stri
   );
 }
 
-function ActionEmail(props: { branding: EmailBranding; preview: string; heading: string; intro: string; cta: string; url: string; note: string }) {
+function ActionEmail(props: { branding: EmailBranding; preview: string; heading: string; intro: string; cta: string; url: string; note: string; locale?: string }) {
+  const french = props.locale === "fr";
+  const defaultFooter = `Sent by ${props.branding.appName}. If you didn’t request this, you can ignore it.`;
+  const footer = french && props.branding.accountFooter === defaultFooter ? `Envoyé par ${props.branding.appName}. Si vous n’êtes pas à l’origine de cette demande, vous pouvez ignorer ce message.` : undefined;
   return (
-    <Layout branding={props.branding} preview={props.preview} heading={props.heading}>
+    <Layout branding={props.branding} preview={props.preview} heading={props.heading} locale={props.locale} footer={footer}>
       <Text style={styles.text}>{props.intro}</Text>
       <Button href={props.url} style={buttonStyle(props.branding)}>
         {props.cta}
       </Button>
       <Text style={styles.muted}>{props.note}</Text>
-      <Text style={styles.muted}>Or paste this link into your browser: {props.url}</Text>
+      <Text style={styles.muted}>{french ? "Ou copiez ce lien dans votre navigateur :" : "Or paste this link into your browser:"} {props.url}</Text>
     </Layout>
   );
 }
@@ -308,7 +311,26 @@ function build(input: EmailTemplateInput, b: EmailBranding): { subject: string; 
           />
         ),
       };
-    case "team-invitation":
+    case "team-invitation": {
+      if (input.props.locale === "fr") {
+        const { inviterName, teamName, role, url } = input.props;
+        const roles = { member: "membre", admin: "administrateur", owner: "propriétaire" };
+        return {
+          subject: `${inviterName} vous invite à rejoindre ${teamName} sur ${b.appName}`,
+          element: (
+            <ActionEmail
+              branding={b}
+              locale="fr"
+              preview={`Rejoindre ${teamName}`}
+              heading={`Rejoindre ${teamName}`}
+              intro={`${inviterName} vous invite à rejoindre ${teamName} avec le rôle suivant : ${roles[role]}. Connectez-vous avec cette adresse e-mail pour accepter ou refuser l’invitation. Si vous n’avez pas encore de compte, choisissez « M’envoyer un lien de connexion » sur la page de connexion.`}
+              cta="Voir l’invitation"
+              url={url}
+              note="L’invitation expire dans 14 jours."
+            />
+          ),
+        };
+      }
       return {
         subject: `${input.props.inviterName} invited you to ${input.props.teamName} on ${b.appName}`,
         element: (
@@ -323,6 +345,7 @@ function build(input: EmailTemplateInput, b: EmailBranding): { subject: string; 
           />
         ),
       };
+    }
     case "magic-link":
       return {
         subject: "Your sign in link",

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/lib/i18n/provider";
+
 import { Plus, Rss } from "lucide-react";
 import { createContext, type ReactNode, useCallback, useContext, useMemo, useState } from "react";
 import { HEADER_BUTTON_CLASS } from "@/components/page-header";
@@ -34,6 +36,7 @@ export function useConnect(): ConnectContextValue {
 
 /** Owns the connect dialog, so tiles and "Reconnect" buttons anywhere on the page can open it. */
 export function ConnectProvider({ children }: { children: ReactNode }) {
+  const t = useTranslation();
   const [target, setTarget] = useState<ConnectTarget | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const open = useCallback((next: ConnectTarget) => {
@@ -55,10 +58,9 @@ export function ConnectProvider({ children }: { children: ReactNode }) {
           {target?.kind === "caldav" && (
             <>
               <DialogHeader>
-                <DialogTitle>Connect a CalDAV calendar</DialogTitle>
+                <DialogTitle>{t("Connect a CalDAV calendar")}</DialogTitle>
                 <DialogDescription>
-                  iCloud, Fastmail, Nextcloud or any CalDAV server. Busy times block your slots; bookings are written
-                  back.
+                  {t("iCloud, Fastmail, Nextcloud or any CalDAV server. Busy times block your slots; bookings are written back.")}
                 </DialogDescription>
               </DialogHeader>
               <CaldavForm key={target.preset} initialPreset={target.preset} onConnected={connected} />
@@ -67,9 +69,9 @@ export function ConnectProvider({ children }: { children: ReactNode }) {
           {target?.kind === "feed" && (
             <>
               <DialogHeader>
-                <DialogTitle>Add a calendar feed</DialogTitle>
+                <DialogTitle>{t("Add a calendar feed")}</DialogTitle>
                 <DialogDescription>
-                  Any ICS or webcal link. Read-only: its events block your availability.
+                  {t("Any ICS or webcal link. Read-only: its events block your availability.")}
                 </DialogDescription>
               </DialogHeader>
               <IcsFeedForm onConnected={connected} />
@@ -83,11 +85,12 @@ export function ConnectProvider({ children }: { children: ReactNode }) {
 
 /** Success message of the last connect ("Calendar connected.", "Feed added."). */
 export function ConnectStatus() {
+  const t = useTranslation();
   const { message } = useConnect();
   if (!message) return null;
   return (
     <Alert variant="success">
-      <AlertDescription>{message}</AlertDescription>
+      <AlertDescription>{t(message)}</AlertDescription>
     </Alert>
   );
 }
@@ -111,13 +114,14 @@ const TILES: { label: string; hint: string; mark: ReactNode; target: ConnectTarg
 ];
 
 function TileBody({ label, hint, mark }: { label: string; hint: string; mark: ReactNode }) {
+  const t = useTranslation();
   return (
     <>
       <span className={logoClass} aria-hidden>
         {mark}
       </span>
-      <span className="text-sm font-medium">{label}</span>
-      <span className="text-xs text-muted-foreground">{hint}</span>
+      <span className="text-sm font-medium">{t(label)}</span>
+      <span className="text-xs text-muted-foreground">{t(hint)}</span>
     </>
   );
 }
@@ -126,13 +130,14 @@ type OAuthTile = { id: string; name: string; mark: string };
 
 /** The header's "Connect a calendar" button: the same choices as the tiles, one click away. */
 export function ConnectMenu({ oauth }: { oauth: OAuthTile[] }) {
+  const t = useTranslation();
   const { open } = useConnect();
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <Button className={HEADER_BUTTON_CLASS}>
           <Plus aria-hidden />
-          Connect a calendar
+          {t("Connect a calendar")}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-52">
@@ -144,7 +149,7 @@ export function ConnectMenu({ oauth }: { oauth: OAuthTile[] }) {
         {oauth.length > 0 && <DropdownMenuSeparator />}
         {TILES.map((tile) => (
           <DropdownMenuItem key={tile.label} onSelect={() => open(tile.target)}>
-            {tile.label}
+            {t(tile.label)}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>
@@ -154,6 +159,7 @@ export function ConnectMenu({ oauth }: { oauth: OAuthTile[] }) {
 
 /** The "Connect another calendar" tiles: OAuth providers link out, the rest open a dialog. */
 export function ConnectTiles({ oauth }: { oauth: OAuthTile[] }) {
+  const t = useTranslation();
   const { open } = useConnect();
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -161,7 +167,7 @@ export function ConnectTiles({ oauth }: { oauth: OAuthTile[] }) {
         <a
           key={provider.id}
           href={`/api/integrations/${provider.id}/connect`}
-          aria-label={`Connect ${provider.name}`}
+          aria-label={t("Connect {name}").replace("{name}", provider.name)}
           className={tileClass}
         >
           <TileBody label={provider.name} hint="Sign in" mark={provider.mark} />

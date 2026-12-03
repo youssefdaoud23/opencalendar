@@ -3,6 +3,18 @@ import { DEFAULT_EMAIL_BRANDING } from "@/features/instance/email-branding";
 import { renderEmail } from "./templates";
 
 describe("renderEmail", () => {
+  it("renders a French team invitation with the correct language and link", async () => {
+    const email = await renderEmail({
+      template: "team-invitation",
+      props: { inviterName: "Ada", teamName: "Sales", role: "member", url: "https://x.test/i", locale: "fr" },
+    });
+    expect(email.subject).toBe("Ada vous invite à rejoindre Sales sur OpenCalendar");
+    expect(email.html).toContain('lang="fr"');
+    expect(email.text).toContain("14 jours");
+    expect(email.text).toContain("https://x.test/i");
+    expect(email.text).toContain("Envoyé par OpenCalendar.");
+  });
+
   it("renders the verification email with the link in html and text", async () => {
     const email = await renderEmail({
       template: "verify-email",

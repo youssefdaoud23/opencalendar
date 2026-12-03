@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/lib/i18n/provider";
+
 import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
 import { Rss } from "lucide-react";
 import { useOptimistic, useTransition } from "react";
@@ -44,11 +46,12 @@ type Handlers = {
 };
 
 function ConflictSwitch({ cal, onConflict }: { cal: Calendar; onConflict: Handlers["onConflict"] }) {
+  const t = useTranslation();
   return (
     <Switch
       checked={cal.checkConflicts}
       onCheckedChange={(enabled) => onConflict(cal, enabled)}
-      aria-label={`Check ${cal.name} for conflicts`}
+      aria-label={t("Check {name} for conflicts").replace("{name}", cal.name)}
       className="after:-inset-3"
     />
   );
@@ -66,30 +69,31 @@ function ColorDot({ color }: { color: string | null }) {
 }
 
 function CalendarTable({ calendars, onConflict, onDestination }: { calendars: Calendar[] } & Handlers) {
+  const t = useTranslation();
   const destination = calendars.find((c) => c.isDestination)?.id ?? "";
   return (
     <>
       <div className={cn(GRID, "h-9 border-y border-border bg-background text-xs font-medium text-muted-foreground")}>
-        <span>Calendar</span>
+        <span>{t("Calendar")}</span>
         <span>
-          <span className="md:hidden">Conflicts</span>
-          <span className="hidden md:inline">Check for conflicts</span>
+          <span className="md:hidden">{t("Conflicts")}</span>
+          <span className="hidden md:inline">{t("Check for conflicts")}</span>
         </span>
         <span>
-          <span className="md:hidden">Bookings</span>
-          <span className="hidden md:inline">Add new bookings here</span>
+          <span className="md:hidden">{t("Bookings")}</span>
+          <span className="hidden md:inline">{t("Add new bookings here")}</span>
         </span>
       </div>
-      <RadioGroupPrimitive.Root value={destination} onValueChange={onDestination} aria-label="Add new bookings here" className="divide-y divide-border">
+      <RadioGroupPrimitive.Root value={destination} onValueChange={onDestination} aria-label={t("Add new bookings here")} className="divide-y divide-border">
         {calendars.map((cal) => (
           <div key={cal.id} className={cn(GRID, "min-h-[52px] py-2 text-sm md:py-0")}>
             <span className={cn("flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1", cal.readOnly && "text-muted-foreground")}>
               <ColorDot color={cal.color} />
               <span className="min-w-0 truncate">{cal.name}</span>
-              {cal.isDestination && <Badge variant="muted">Destination</Badge>}
+              {cal.isDestination && <Badge variant="muted">{t("Destination")}</Badge>}
               {cal.readOnly && (
                 <Badge variant="outline" className="text-muted-foreground">
-                  Read-only
+                  {t("Read-only")}
                 </Badge>
               )}
             </span>
@@ -98,13 +102,13 @@ function CalendarTable({ calendars, onConflict, onDestination }: { calendars: Ca
             </span>
             <span>
               {cal.readOnly ? (
-                <span className="text-xs text-muted-foreground" aria-label="Read-only: bookings can't be added">
+                <span className="text-xs text-muted-foreground" aria-label={t("Read-only: bookings can't be added")}>
                   —
                 </span>
               ) : (
                 <RadioGroupPrimitive.Item
                   value={cal.id}
-                  aria-label={`Add new bookings to ${cal.name}`}
+                  aria-label={t("Add new bookings to {name}").replace("{name}", cal.name)}
                   className="relative flex size-[18px] items-center justify-center rounded-full border-2 border-input outline-none after:absolute after:-inset-3 focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=checked]:border-primary"
                 >
                   <RadioGroupPrimitive.Indicator className="size-2 rounded-full bg-primary" />
@@ -119,38 +123,41 @@ function CalendarTable({ calendars, onConflict, onDestination }: { calendars: Ca
 }
 
 function Reconnect({ conn, target }: { conn: ConnectionView; target: ConnectTarget | "oauth" }) {
+  const t = useTranslation();
   const { open } = useConnect();
   const className = "h-9 rounded-md px-3.5 text-[13px]";
   if (target === "oauth") {
     return (
       <Button asChild className={className}>
-        <a href={`/api/integrations/${conn.provider}/connect`}>Reconnect</a>
+        <a href={`/api/integrations/${conn.provider}/connect`}>{t("Reconnect")}</a>
       </Button>
     );
   }
   return (
     <Button type="button" className={className} aria-haspopup="dialog" onClick={() => open(target)}>
-      Reconnect
+      {t("Reconnect")}
     </Button>
   );
 }
 
 function StatusIndicator({ invalid }: { invalid: boolean }) {
-  if (invalid) return <Badge variant="warning">Needs attention</Badge>;
+  const t = useTranslation();
+  if (invalid) return <Badge variant="warning">{t("Needs attention")}</Badge>;
   return (
     <span className="flex items-center gap-1.5 text-[13px] text-success">
       <span aria-hidden className="size-2 rounded-full bg-success" />
-      Connected
+      {t("Connected")}
     </span>
   );
 }
 
 function BrokenNotice({ conn }: { conn: ConnectionView }) {
+  const t = useTranslation();
   const names = conn.calendars.map((c) => `“${c.name}”`).join(", ");
   return (
     <p className="bg-warning px-4 py-3 text-[13px] text-warning-foreground md:px-5">
-      This connection stopped working{conn.lastError ? ` (${conn.lastError})` : ""}. Bookings still work, but until you reconnect,{" "}
-      {names ? `busy times in ${names} aren't checked and nothing is written there.` : "this account isn't checked or updated."}
+      {t("This connection stopped working")}{conn.lastError ? ` (${conn.lastError})` : ""}. {t("Bookings still work, but until you reconnect,")}{" "}
+      {names ? t("busy times in {names} aren't checked and nothing is written there.").replace("{names}", names) : t("this account isn't checked or updated.")}
     </p>
   );
 }
@@ -182,6 +189,7 @@ function AccountCard({ conn, reconnect, ...handlers }: { conn: ConnectionView; r
 }
 
 function FeedCard({ conn, onConflict }: { conn: ConnectionView; onConflict: Handlers["onConflict"] }) {
+  const t = useTranslation();
   const display = accountDisplay(conn);
   const headingId = `account-${conn.id}`;
   const cal = conn.calendars[0];
@@ -200,12 +208,12 @@ function FeedCard({ conn, onConflict }: { conn: ConnectionView; onConflict: Hand
         <div className="flex items-center gap-3">
           {conn.invalid ? (
             <>
-              <Badge variant="warning">Needs attention</Badge>
+              <Badge variant="warning">{t("Needs attention")}</Badge>
               <Reconnect conn={conn} target={{ kind: "feed" }} />
             </>
           ) : (
             <>
-              <span className="hidden text-xs text-muted-foreground sm:inline">Calendar feed</span>
+              <span className="hidden text-xs text-muted-foreground sm:inline">{t("Calendar feed")}</span>
               {cal && <ConflictSwitch cal={cal} onConflict={onConflict} />}
             </>
           )}

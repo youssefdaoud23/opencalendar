@@ -1,10 +1,12 @@
 "use server";
 
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { fromDrizzle } from "pg-boss";
 import { getDb, type Tx } from "@/db/client";
+import { user as userTable } from "@/db/schema";
+import { normalizeLocale } from "@/lib/i18n/messages";
 import { invalidatePublicContext } from "@/features/bookings/server/public-context";
 import { eventTypeFormSchema } from "@/features/event-types/schemas";
 import { type ActionState, parsePayload } from "@/lib/actions";
@@ -97,10 +99,12 @@ export async function inviteMemberAction(teamId: string, _prev: ActionState, for
   const state = await run(async () => {
     const invite = await inviteMember(getDb(), user.id, teamId, parsed.data, Date.now());
     const env = getEnv();
+    const [recipient] = await getDb().select({ locale: userTable.locale }).from(userTable).where(eq(userTable.email, parsed.data.email)).limit(1);
+    const locale = normalizeLocale(recipient?.locale) ?? env.DEFAULT_LOCALE;
     const email = sealEmail(cipherFromEnv(env), {
       to: parsed.data.email,
       template: "team-invitation",
-      props: { teamName: invite.teamName, inviterName: invite.inviterName, role: parsed.data.role, url: `${env.APP_URL}/teams` },
+      props: { teamName: invite.teamName, inviterName: invite.inviterName, role: parsed.data.role, url: `${env.APP_URL}/teams`, locale },
     });
     await enqueue("emailSend", email);
   }, `Invitation sent to ${parsed.data.email}.`);

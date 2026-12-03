@@ -12,6 +12,12 @@
 
 - Localized calendar settings page headings, connection feedback, summary and empty state, plus dashboard reconnect alert. Nested connection controls and provider configuration hints still need localization.
 
+## Phase 3 — calendar onboarding and invitations
+
+- Localized connection menus, CalDAV/ICS dialogs, account actions, conflict/destination labels, and disconnect confirmation. Provider names and calendar names are preserved. Provider-specific errors and validation strings still require review.
+- Team invitations now use the recipient’s saved locale or instance default for new invitees. French subject, body, CTA, expiry, link instructions and default footer are translated. Existing queued emails remain compatible; custom branding footer remains untouched. Added a French email rendering test.
+- Remaining transactional emails and full runtime testing are still pending.
+
 ## Remaining work
 
 - Complete all dashboard, availability, administration, integration, event editing and public booking screens (including layout selector, errors, confirmations and reschedules).

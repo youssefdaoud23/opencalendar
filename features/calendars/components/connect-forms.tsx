@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/lib/i18n/provider";
+
 import { useActionState, useState } from "react";
 import { FormField } from "@/components/form-field";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -31,15 +33,17 @@ function notifying(
 const FIELD_CLASS = "h-10 rounded-md";
 
 function StatusAlert({ state }: { state: ActionState }) {
+  const t = useTranslation();
   if (!state.message) return null;
   return (
     <Alert variant={state.status === "success" ? "success" : "destructive"}>
-      <AlertDescription>{state.message}</AlertDescription>
+      <AlertDescription>{t(state.message)}</AlertDescription>
     </Alert>
   );
 }
 
 export function CaldavForm({ initialPreset = "icloud", onConnected }: { initialPreset?: PresetKey; onConnected?: OnConnected }) {
+  const t = useTranslation();
   const [state, action, pending] = useActionState<ActionState, FormData>(notifying(connectCaldavAction, onConnected), idle);
   const [preset, setPreset] = useState<PresetKey>(initialPreset);
   const [serverUrl, setServerUrl] = useState<string>(CALDAV_PRESETS[initialPreset].serverUrl);
@@ -48,7 +52,7 @@ export function CaldavForm({ initialPreset = "icloud", onConnected }: { initialP
     <div className="flex flex-col gap-3">
       {/* Outside the <form>: the preset is not submitted, and a Radix Select inside it would snap
           back to its first value when React resets the form after the action. */}
-      <FormField label="Provider" htmlFor="caldav-preset">
+      <FormField label={t("Provider")} htmlFor="caldav-preset">
         <Select
           value={preset}
           onValueChange={(value) => {
@@ -63,27 +67,27 @@ export function CaldavForm({ initialPreset = "icloud", onConnected }: { initialP
           <SelectContent>
             {Object.entries(CALDAV_PRESETS).map(([key, p]) => (
               <SelectItem key={key} value={key}>
-                {p.name}
+                {t(p.name)}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
       </FormField>
-      <p className="text-xs text-muted-foreground">{CALDAV_PRESETS[preset].help}</p>
+      <p className="text-xs text-muted-foreground">{t(CALDAV_PRESETS[preset].help)}</p>
       <form action={action} className="flex flex-col gap-3">
-        <FormField label="Server URL" htmlFor="caldav-url" error={errors.serverUrl}>
+        <FormField label={t("Server URL")} htmlFor="caldav-url" error={errors.serverUrl}>
           <Input id="caldav-url" name="serverUrl" type="url" required value={serverUrl} onChange={(e) => setServerUrl(e.target.value)} className={FIELD_CLASS} />
         </FormField>
-        <FormField label="Username" htmlFor="caldav-username" error={errors.username}>
+        <FormField label={t("Username")} htmlFor="caldav-username" error={errors.username}>
           <Input id="caldav-username" name="username" autoComplete="username" required className={FIELD_CLASS} />
         </FormField>
-        <FormField label="Password" htmlFor="caldav-password" error={errors.password} hint="Use an app-specific password where your provider offers one.">
+        <FormField label={t("Password")} htmlFor="caldav-password" error={errors.password} hint={t("Use an app-specific password where your provider offers one.")}>
           <Input id="caldav-password" name="password" type="password" autoComplete="current-password" required className={FIELD_CLASS} />
         </FormField>
         <StatusAlert state={state} />
         <Button type="submit" disabled={pending} className="h-10 self-start rounded-md px-4">
           {pending && <Spinner />}
-          {pending ? "Connecting…" : "Connect CalDAV"}
+          {t(pending ? "Connecting…" : "Connect CalDAV")}
         </Button>
       </form>
     </div>
@@ -91,16 +95,17 @@ export function CaldavForm({ initialPreset = "icloud", onConnected }: { initialP
 }
 
 export function IcsFeedForm({ onConnected }: { onConnected?: OnConnected }) {
+  const t = useTranslation();
   const [state, action, pending] = useActionState<ActionState, FormData>(notifying(connectIcsAction, onConnected), idle);
   return (
     <form action={action} className="flex flex-col gap-3">
-      <FormField label="Calendar feed URL (.ics)" htmlFor="ics-url" error={state.fieldErrors?.url} hint="Read-only: its events block your availability, nothing is written back.">
+      <FormField label={t("Calendar feed URL (.ics)")} htmlFor="ics-url" error={state.fieldErrors?.url} hint={t("Read-only: its events block your availability, nothing is written back.")}>
         <Input id="ics-url" name="url" type="text" inputMode="url" placeholder="https://… or webcal://…" required className={FIELD_CLASS} />
       </FormField>
       <StatusAlert state={state} />
       <Button type="submit" disabled={pending} className="h-10 self-start rounded-md px-4">
         {pending && <Spinner />}
-        {pending ? "Adding…" : "Add feed"}
+        {t(pending ? "Adding…" : "Add feed")}
       </Button>
     </form>
   );
