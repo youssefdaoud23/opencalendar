@@ -128,6 +128,23 @@ function build(input: EmailTemplateInput, b: EmailBranding): { subject: string; 
   const BOOKING_FOOTER = b.bookingFooter;
   switch (input.template) {
     case "verify-email":
+      if (input.props.locale === "fr") {
+        return {
+          subject: "Vérifiez votre adresse e-mail",
+          element: (
+            <ActionEmail
+              branding={b}
+              locale="fr"
+              preview={`Confirmez votre adresse e-mail pour terminer la configuration de ${b.appName}`}
+              heading={`Bienvenue, ${input.props.name}`}
+              intro="Confirmez votre adresse e-mail pour terminer la configuration de votre compte."
+              cta="Vérifier l’adresse e-mail"
+              url={input.props.url}
+              note="Ce lien expire dans 24 heures."
+            />
+          ),
+        };
+      }
       return {
         subject: "Verify your email address",
         element: (
@@ -143,6 +160,23 @@ function build(input: EmailTemplateInput, b: EmailBranding): { subject: string; 
         ),
       };
     case "reset-password":
+      if (input.props.locale === "fr") {
+        return {
+          subject: "Réinitialisez votre mot de passe",
+          element: (
+            <ActionEmail
+              branding={b}
+              locale="fr"
+              preview={`Réinitialisez votre mot de passe ${b.appName}`}
+              heading={`Bonjour ${input.props.name}`}
+              intro="Nous avons reçu une demande de réinitialisation de votre mot de passe."
+              cta="Réinitialiser le mot de passe"
+              url={input.props.url}
+              note="Ce lien est à usage unique et expire dans 60 minutes."
+            />
+          ),
+        };
+      }
       return {
         subject: "Reset your password",
         element: (
@@ -347,6 +381,23 @@ function build(input: EmailTemplateInput, b: EmailBranding): { subject: string; 
       };
     }
     case "magic-link":
+      if (input.props.locale === "fr") {
+        return {
+          subject: "Votre lien de connexion",
+          element: (
+            <ActionEmail
+              branding={b}
+              locale="fr"
+              preview={`Connectez-vous à ${b.appName}`}
+              heading={`Connectez-vous à ${b.appName}`}
+              intro="Utilisez le bouton ci-dessous pour vous connecter."
+              cta="Se connecter"
+              url={input.props.url}
+              note="Ce lien est à usage unique et expire dans 15 minutes."
+            />
+          ),
+        };
+      }
       return {
         subject: "Your sign in link",
         element: (

@@ -31,9 +31,9 @@ const bookingView = z.object({
 
 /** What an email needs to render. Contains one-time tokens, so it is never stored in clear. */
 export const emailContent = z.discriminatedUnion("template", [
-  z.object({ template: z.literal("verify-email"), props: z.object({ name, url }) }),
-  z.object({ template: z.literal("reset-password"), props: z.object({ name, url }) }),
-  z.object({ template: z.literal("magic-link"), props: z.object({ url }) }),
+  z.object({ template: z.literal("verify-email"), props: z.object({ name, url, locale: z.enum(["en", "fr", "tr"]).optional() }) }),
+  z.object({ template: z.literal("reset-password"), props: z.object({ name, url, locale: z.enum(["en", "fr", "tr"]).optional() }) }),
+  z.object({ template: z.literal("magic-link"), props: z.object({ url, locale: z.enum(["en", "fr", "tr"]).optional() }) }),
   /** TEAM-002: the link only opens the dashboard; accepting needs the invited, verified email. */
   z.object({ template: z.literal("team-invitation"), props: z.object({ teamName: name, inviterName: name, role: z.enum(["owner", "admin", "member"]), url, locale: z.enum(["en", "fr", "tr"]).optional() }) }),
   z.object({

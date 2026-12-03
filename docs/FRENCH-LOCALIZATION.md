@@ -18,6 +18,11 @@
 - Team invitations now use the recipient’s saved locale or instance default for new invitees. French subject, body, CTA, expiry, link instructions and default footer are translated. Existing queued emails remain compatible; custom branding footer remains untouched. Added a French email rendering test.
 - Remaining transactional emails and full runtime testing are still pending.
 
+## Phase 4 — account emails
+
+- Verification, password reset and magic-link emails now use the recipient’s saved locale or the instance default, with French subject, body, CTA, expiry and link instructions. Existing queued payloads remain readable because the locale field is optional. Added French account-email rendering coverage; English fallback retained.
+- Booking notifications, reminders, provider reconnect emails and remaining UI areas still need translation and verification.
+
 ## Remaining work
 
 - Complete all dashboard, availability, administration, integration, event editing and public booking screens (including layout selector, errors, confirmations and reschedules).

@@ -9,6 +9,7 @@ import { resolveSignupMode } from "@/features/instance/defaults";
 import { loadInstanceSettings } from "@/features/instance/server/service";
 import * as schema from "@/db/schema";
 import type { Env } from "@/lib/env";
+import { normalizeLocale } from "@/lib/i18n/messages";
 import type { EmailRequest } from "@/lib/jobs/queues";
 import { logger } from "@/lib/logger";
 import { promoteIfNoAdmin } from "./admin";
@@ -58,6 +59,10 @@ async function newUserDefaults(db: Database): Promise<{ timeZone?: string; weekS
 }
 
 export function createAuth({ db, env, sendEmail }: AuthDeps) {
+  const emailLocale = async (email: string) => {
+    const [recipient] = await db.select({ locale: schema.user.locale }).from(schema.user).where(eq(schema.user.email, email.trim().toLowerCase())).limit(1);
+    return normalizeLocale(recipient?.locale) ?? env.DEFAULT_LOCALE ?? "en";
+  };
   const socialProviders = {
     ...(env.oauth.google && { google: { ...env.oauth.google, prompt: "select_account" as const } }),
     ...(env.oauth.microsoft && { microsoft: env.oauth.microsoft }),
@@ -125,7 +130,7 @@ export function createAuth({ db, env, sendEmail }: AuthDeps) {
       resetPasswordTokenExpiresIn: 60 * 60,
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, url }) =>
-        sendEmail({ to: user.email, template: "reset-password", props: { name: user.name, url } }),
+        sendEmail({ to: user.email, template: "reset-password", props: { name: user.name, url, locale: await emailLocale(user.email) } }),
     },
     emailVerification: {
       sendOnSignUp: true,
@@ -133,7 +138,7 @@ export function createAuth({ db, env, sendEmail }: AuthDeps) {
       autoSignInAfterVerification: true,
       expiresIn: 24 * 60 * 60,
       sendVerificationEmail: async ({ user, url }) =>
-        sendEmail({ to: user.email, template: "verify-email", props: { name: user.name, url } }),
+        sendEmail({ to: user.email, template: "verify-email", props: { name: user.name, url, locale: await emailLocale(user.email) } }),
     },
     socialProviders,
     rateLimit: {
@@ -218,7 +223,7 @@ export function createAuth({ db, env, sendEmail }: AuthDeps) {
       magicLink({
         expiresIn: 15 * 60,
         storeToken: "hashed",
-        sendMagicLink: async ({ email, url }) => sendEmail({ to: email, template: "magic-link", props: { url } }),
+        sendMagicLink: async ({ email, url }) => sendEmail({ to: email, template: "magic-link", props: { url, locale: await emailLocale(email) } }),
       }),
       nextCookies(), // must stay last
     ],
