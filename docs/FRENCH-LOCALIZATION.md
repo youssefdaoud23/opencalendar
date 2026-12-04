@@ -46,6 +46,10 @@
 
 - Localized event type and availability page headings/actions, scheduling diagnostics headings, admin overview/users and tabs. Remaining deep admin settings, routing builder, notification workflows and residual validation messages require a further pass.
 
+## Phase 10 — booking management and routing controls
+
+- Localized booking filters, host booking rows and actions, no-show marking, approval/rejection, public booking details, and routing-form builder/public form main controls. All booking decisions and form payloads are unchanged. Remaining user-facing English fallback in deeper routing/admin components, validation and provider-specific messages still requires review.
+
 ## Remaining work
 
 - Complete all dashboard, availability, administration, integration, event editing and public booking screens (including layout selector, errors, confirmations and reschedules).

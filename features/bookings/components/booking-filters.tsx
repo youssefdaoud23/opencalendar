@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/lib/i18n/provider";
+
 import { format } from "date-fns";
 import { CalendarIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -65,6 +67,7 @@ export function BookingFilters({
   /** Right-aligned summary of the filtered list. */
   children?: ReactNode;
 }) {
+  const t = useTranslation();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [open, setOpen] = useState(false);
@@ -94,13 +97,13 @@ export function BookingFilters({
       >
         <SelectTrigger
           id="filter-event-type"
-          aria-label="Event type"
+          aria-label={t("Event type")}
           className={cn(control, "w-full data-[size=default]:h-11 md:w-[220px] md:data-[size=default]:h-10")}
         >
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={ALL_EVENT_TYPES}>All event types</SelectItem>
+          <SelectItem value={ALL_EVENT_TYPES}>{t("All event types")}</SelectItem>
           {eventTypes.map((et) => (
             <SelectItem key={et.id} value={et.id}>
               {et.title}
@@ -112,14 +115,14 @@ export function BookingFilters({
         <Select value={values.team ?? ALL_BOOKINGS} onValueChange={(v) => go({ team: v === ALL_BOOKINGS ? undefined : v })}>
           <SelectTrigger
             id="filter-team"
-            aria-label="Team"
+            aria-label={t("Team")}
             className={cn(control, "w-full data-[size=default]:h-11 md:w-[200px] md:data-[size=default]:h-10")}
           >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL_BOOKINGS}>Personal and team</SelectItem>
-            <SelectItem value={PERSONAL}>Personal only</SelectItem>
+            <SelectItem value={ALL_BOOKINGS}>{t("Personal and team")}</SelectItem>
+            <SelectItem value={PERSONAL}>{t("Personal only")}</SelectItem>
             {teams.map((t) => (
               <SelectItem key={t.id} value={t.id}>
                 {t.name}
@@ -134,11 +137,11 @@ export function BookingFilters({
             id="filter-dates"
             type="button"
             variant="outline"
-            aria-label={`Date range: ${label ?? "any date"}`}
+            aria-label={t("Date range: {date}", { date: label ?? t("Any date") })}
             className={cn(control, "w-full justify-start gap-2 md:w-[260px]", !label && "text-muted-foreground")}
           >
             <CalendarIcon className="text-muted-foreground" aria-hidden />
-            <span className="truncate">{label ?? "Any date"}</span>
+            <span className="truncate">{label ?? t("Any date")}</span>
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0" align="start">
@@ -153,10 +156,10 @@ export function BookingFilters({
           />
           <div className="flex justify-end gap-2 border-t border-border p-2">
             <Button type="button" variant="ghost" className="h-9 rounded-md px-3" onClick={() => setDraft(undefined)}>
-              Reset
+              {t("Reset")}
             </Button>
             <Button type="button" className="h-9 rounded-md px-3" onClick={apply}>
-              Apply
+              {t("Apply")}
             </Button>
           </div>
         </PopoverContent>
@@ -168,7 +171,7 @@ export function BookingFilters({
           className="h-11 self-start rounded-md px-3 text-sm text-muted-foreground md:h-10 md:self-auto"
           onClick={() => go({ eventType: undefined, from: undefined, to: undefined })}
         >
-          Clear filters
+          {t("Clear filters")}
         </Button>
       )}
       {children && <span className="text-[13px] text-muted-foreground md:ml-auto">{children}</span>}

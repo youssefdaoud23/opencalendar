@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/lib/i18n/provider";
+
 import { useActionState, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
@@ -30,6 +32,7 @@ type Invitee = { name: string; email: string };
  * meeting is not cancelled, and only sends after the host confirms in the dialog.
  */
 function RequestReschedule({ bookingId, invitee, onSent }: { bookingId: string; invitee: Invitee; onSent: (message: string) => void }) {
+  const t = useTranslation();
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState<ActionState, FormData>(async (prev, formData) => {
     const result = await requestRescheduleAction(prev, formData);
@@ -44,34 +47,32 @@ function RequestReschedule({ bookingId, invitee, onSent }: { bookingId: string; 
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
         <Button type="button" variant="outline" className={cn(rowButton, "bg-card")}>
-          Request reschedule
+          {t("Request reschedule")}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Email {invitee.name} to pick a new time?</AlertDialogTitle>
+          <AlertDialogTitle>{t("Email {name} to pick a new time?", { name: invitee.name })}</AlertDialogTitle>
           <AlertDialogDescription>
-            {invitee.name} ({invitee.email}) will get an email asking them to choose a new date and time for this meeting, with a
-            link to do it. The meeting is not cancelled: it stays booked for its current time until they pick a new one, then it
-            moves and everyone gets the updated invitation.
+            {t("{name} ({email}) will get an email asking them to choose a new date and time for this meeting, with a link to do it. The meeting is not cancelled: it stays booked for its current time until they pick a new one, then it moves and everyone gets the updated invitation.", { name: invitee.name, email: invitee.email })}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <form action={action} className="flex flex-col gap-4">
           <input type="hidden" name="bookingId" value={bookingId} />
           <div className="flex flex-col gap-2">
-            <Label htmlFor={inputId}>Message to {invitee.name} (optional, included in the email)</Label>
-            <Input id={inputId} name="reason" maxLength={500} placeholder="e.g. Something came up on my side, sorry!" />
+            <Label htmlFor={inputId}>{t("Message to {name} (optional, included in the email)", { name: invitee.name })}</Label>
+            <Input id={inputId} name="reason" maxLength={500} placeholder={t("e.g. Something came up on my side, sorry!")} />
           </div>
           {state.status === "error" && (
             <Alert variant="destructive">
-              <AlertDescription>{state.message}</AlertDescription>
+              <AlertDescription>{state.message ? t(state.message) : null}</AlertDescription>
             </Alert>
           )}
           <AlertDialogFooter>
-            <AlertDialogCancel className="h-10 rounded-md">Don&rsquo;t send</AlertDialogCancel>
+            <AlertDialogCancel className="h-10 rounded-md">{t("Don't send")}</AlertDialogCancel>
             <Button type="submit" disabled={pending} className="h-10 rounded-md">
               {pending && <Spinner />}
-              {pending ? "Sending…" : "Send email"}
+              {t(pending ? "Sending…" : "Send email")}
             </Button>
           </AlertDialogFooter>
         </form>
@@ -82,6 +83,7 @@ function RequestReschedule({ bookingId, invitee, onSent }: { bookingId: string; 
 
 /** Request a new time or cancel an upcoming booking from the host's dashboard (BKG-010). */
 export function HostBookingActions({ bookingId, invitee, canReschedule }: { bookingId: string; invitee: Invitee; canReschedule: boolean }) {
+  const t = useTranslation();
   const [cancelling, setCancelling] = useState(false);
   const [sent, setSent] = useState<string | null>(null);
   const [state, action, pending] = useActionState<ActionState, FormData>(hostCancelAction, idle);
@@ -97,7 +99,7 @@ export function HostBookingActions({ bookingId, invitee, canReschedule }: { book
             className={cn(rowButton, "bg-destructive-soft hover:bg-destructive-soft/80")}
             onClick={() => setCancelling(true)}
           >
-            Cancel booking
+            {t("Cancel booking")}
           </Button>
         </div>
         {sent && (
@@ -112,11 +114,11 @@ export function HostBookingActions({ bookingId, invitee, canReschedule }: { book
   return (
     <form action={action} className="flex w-full flex-col gap-2 md:max-w-sm">
       <input type="hidden" name="bookingId" value={bookingId} />
-      <Label htmlFor={`reason-${bookingId}`}>Reason for cancelling (sent to {invitee.name})</Label>
+      <Label htmlFor={`reason-${bookingId}`}>{t("Reason for cancelling (sent to {name})", { name: invitee.name })}</Label>
       <Input id={`reason-${bookingId}`} name="reason" maxLength={500} />
       {state.status === "error" && (
         <Alert variant="destructive">
-          <AlertDescription>{state.message}</AlertDescription>
+          <AlertDescription>{state.message ? t(state.message) : null}</AlertDescription>
         </Alert>
       )}
       <div className="flex gap-2">
@@ -125,7 +127,7 @@ export function HostBookingActions({ bookingId, invitee, canReschedule }: { book
           Cancel booking
         </Button>
         <Button type="button" variant="ghost" className={rowButton} onClick={() => setCancelling(false)}>
-          Back
+          {t("Back")}
         </Button>
       </div>
     </form>

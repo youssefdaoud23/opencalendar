@@ -1,3 +1,4 @@
+import { translate } from "@/lib/i18n/messages";
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -30,10 +31,11 @@ function Detail({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function statusLine(b: HostBooking): string | null {
-  if (b.status === "rejected") return `Rejected${b.rejectionReason ? `: ${b.rejectionReason}` : ""}`;
+function statusLine(b: HostBooking, locale: string): string | null {
+  const t = (message: string, values?: Record<string, string | number>) => translate(locale, message, values);
+  if (b.status === "rejected") return `${t("Rejected")}${b.rejectionReason ? `: ${b.rejectionReason}` : ""}`;
   if (b.status === "cancelled")
-    return `${b.rescheduled ? "Rescheduled" : `Cancelled by ${b.cancelledBy ?? "system"}`}${b.cancellationReason ? `: ${b.cancellationReason}` : ""}`;
+    return `${b.rescheduled ? t("Rescheduled") : t("Cancelled by {name}", { name: t(b.cancelledBy ?? "system") })}${b.cancellationReason ? `: ${b.cancellationReason}` : ""}`;
   return null;
 }
 
@@ -56,19 +58,20 @@ export function HostBookingRow({
   isNext: boolean;
   defaultOpen: boolean;
 }) {
+  const t = (message: string, values?: Record<string, string | number>) => translate(prefs.locale, message, values);
   const startAt = b.startAt.getTime();
   const endAt = b.endAt.getTime();
   const primary = b.attendees.find((a) => !a.isGuest) ?? b.attendees[0];
   const others = b.attendees.filter((a) => !a.isGuest && a !== primary);
   const guests = b.attendees.filter((a) => a.isGuest);
-  const name = primary?.name ?? "Invitee";
+  const name = primary?.name ?? t("Invitee");
   const minutes = Math.round((endAt - startAt) / 60_000);
   const location = locationSummary(b.locationKind, b.locationValue);
   const joinUrl = isNext ? meetingJoinUrl(b.locationValue) : null;
   const locationUrl = meetingJoinUrl(b.locationValue);
   const pending = b.status === "pending";
   const decidable = pending && endAt > now && (tab === "upcoming" || tab === "unconfirmed");
-  const status = statusLine(b);
+  const status = statusLine(b, prefs.locale);
   const source = sourceLabel(b.source, b.utm);
   const answers = Object.entries(b.responses);
 
@@ -104,18 +107,18 @@ export function HostBookingRow({
               )}
               {pending && (
                 <Badge variant={decidable ? "warning" : "muted"} className={pill}>
-                  {decidable ? "Needs confirmation" : "Never confirmed"}
+                  {t(decidable ? "Needs confirmation" : "Never confirmed")}
                 </Badge>
               )}
               {b.teamName && <TeamBadge name={b.teamName} />}
               {b.rescheduleRequestedAt && (b.status === "accepted" || b.status === "pending") && (
                 <Badge variant="warning" className={pill}>
-                  New time requested
+                  {t("New time requested")}
                 </Badge>
               )}
               {b.recurringSeriesId && (
                 <Badge variant="muted" className={pill}>
-                  Recurring
+                  {t("Recurring")}
                 </Badge>
               )}
               {guests.length > 0 && (
@@ -125,7 +128,7 @@ export function HostBookingRow({
               )}
               {b.syncFailed && (
                 <Badge variant="danger" className={pill}>
-                  Calendar sync failed
+                  {t("Calendar sync failed")}
                 </Badge>
               )}
             </div>
@@ -145,7 +148,7 @@ export function HostBookingRow({
           {joinUrl && (
             <Button asChild className="h-11 flex-1 rounded-md px-3.5 text-sm md:h-9 md:flex-none md:text-[13px]">
               <a href={joinUrl} target="_blank" rel="noreferrer">
-                Join
+                {t("Join")}
               </a>
             </Button>
           )}
@@ -153,7 +156,7 @@ export function HostBookingRow({
             <Button
               type="button"
               variant="ghost"
-              aria-label={`Details for ${name}`}
+              aria-label={t("Details for {name}", { name })}
               className="ml-auto size-11 rounded-md text-muted-foreground md:ml-0 md:size-9 [&[data-state=open]>svg]:rotate-180"
             >
               <ChevronDown aria-hidden />
@@ -169,12 +172,12 @@ export function HostBookingRow({
               </Detail>
             ))}
             {others.length > 0 && (
-              <Detail label="Attendees">{others.map((a) => `${a.name} (${a.email})`).join(", ")}</Detail>
+              <Detail label={t("Attendees")}>{others.map((a) => `${a.name} (${a.email})`).join(", ")}</Detail>
             )}
-            {guests.length > 0 && <Detail label="Guests">{guests.map((g) => g.email).join(", ")}</Detail>}
-            {b.notes && <Detail label="Notes">“{b.notes}”</Detail>}
+            {guests.length > 0 && <Detail label={t("Guests")}>{guests.map((g) => g.email).join(", ")}</Detail>}
+            {b.notes && <Detail label={t("Notes")}>“{b.notes}”</Detail>}
             {b.locationValue && (
-              <Detail label="Location">
+              <Detail label={t("Location")}>
                 {locationUrl ? (
                   <a
                     href={locationUrl}
@@ -189,13 +192,13 @@ export function HostBookingRow({
                 )}
               </Detail>
             )}
-            {source && <Detail label="Source">{source}</Detail>}
+            {source && <Detail label={t("Source")}>{source}</Detail>}
           </dl>
           {b.syncFailed && (
             <p className="text-[13px] text-destructive">
               Calendar sync failed for this booking.{" "}
               <Link href="/settings/calendars" className="underline">
-                Check your calendars
+                {t("Check your calendars")}
               </Link>
               .
             </p>

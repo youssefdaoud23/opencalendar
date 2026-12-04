@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/lib/i18n/provider";
+
 import { useActionState, useMemo, useState } from "react";
 import { FormField } from "@/components/form-field";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -45,6 +47,7 @@ const resetEventTypes = (action: RoutingAction): RoutingAction =>
 
 /** Routing form builder (RTE-001…003): questions, ordered rules and the mandatory fallback. */
 export function RoutingFormBuilder({ initial, owners, ownerKey: initialOwner, eventTypesByOwner, action }: Props) {
+  const t = useTranslation();
   const [form, setForm] = useState(initial);
   const [ownerKey, setOwnerKey] = useState(initialOwner);
   const [state, formAction, pending] = useActionState(action, idle);
@@ -61,17 +64,17 @@ export function RoutingFormBuilder({ initial, owners, ownerKey: initialOwner, ev
       <input type="hidden" name="payload" value={JSON.stringify(payload)} />
       {state.status === "error" && state.message && (
         <Alert variant="destructive">
-          <AlertDescription>{state.message}</AlertDescription>
+          <AlertDescription>{state.message ? t(state.message) : null}</AlertDescription>
         </Alert>
       )}
       {state.status === "success" && state.message && (
         <Alert variant="success">
-          <AlertDescription>{state.message}</AlertDescription>
+          <AlertDescription>{state.message ? t(state.message) : null}</AlertDescription>
         </Alert>
       )}
 
       <section className="grid gap-4 sm:grid-cols-2">
-        <FormField label="Name" htmlFor="rf-name" error={errors.name}>
+        <FormField label={t("Name")} htmlFor="rf-name" error={errors.name}>
           <Input
             id="rf-name"
             value={form.name}
@@ -81,7 +84,7 @@ export function RoutingFormBuilder({ initial, owners, ownerKey: initialOwner, ev
           />
         </FormField>
         {owners && (
-          <FormField label="Owner" htmlFor="rf-owner" hint="A team form is managed by the team's admins.">
+          <FormField label={t("Owner")} htmlFor="rf-owner" hint={t("A team form is managed by the team's admins.")}>
             <Select
               value={ownerKey}
               onValueChange={(v) => {
@@ -107,7 +110,7 @@ export function RoutingFormBuilder({ initial, owners, ownerKey: initialOwner, ev
           </FormField>
         )}
         <FormField
-          label="Description (optional)"
+          label={t("Description (optional)")}
           htmlFor="rf-description"
           error={errors.description}
           className="sm:col-span-2"
@@ -122,7 +125,7 @@ export function RoutingFormBuilder({ initial, owners, ownerKey: initialOwner, ev
         <Field orientation="horizontal">
           <Switch id="rf-accepting" checked={!form.disabled} onCheckedChange={(v) => set({ disabled: !v })} />
           <FieldLabel htmlFor="rf-accepting" className="font-normal">
-            Accepting responses
+            {t("Accepting responses")}
           </FieldLabel>
         </Field>
       </section>
@@ -138,12 +141,12 @@ export function RoutingFormBuilder({ initial, owners, ownerKey: initialOwner, ev
 
       <section className="flex flex-col gap-3" aria-labelledby="fallback-heading">
         <h2 id="fallback-heading" className="font-medium">
-          Fallback
+          {t("Fallback")}
         </h2>
-        <p className="text-sm text-muted-foreground">Where visitors go when no rule matches.</p>
+        <p className="text-sm text-muted-foreground">{t("Where visitors go when no rule matches.")}</p>
         <ActionPicker
           idPrefix="fallback"
-          label="Route to"
+          label={t("Route to")}
           action={form.fallback}
           eventTypes={eventTypes}
           errors={errors}
@@ -155,7 +158,7 @@ export function RoutingFormBuilder({ initial, owners, ownerKey: initialOwner, ev
       <div>
         <Button type="submit" disabled={pending}>
           {pending && <Spinner />}
-          {pending ? "Saving…" : "Save routing form"}
+          {t(pending ? "Saving…" : "Save routing form")}
         </Button>
       </div>
     </form>

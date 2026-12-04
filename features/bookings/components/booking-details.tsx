@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/lib/i18n/provider";
+
 import { Clock, MapPin, Repeat, Users } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -27,6 +29,7 @@ type Props = {
 
 /** The event details column of the booking page (BKG-002). */
 export function BookingDetails(props: Props) {
+  const t = useTranslation();
   const { form, prefs, duration, ready } = props;
   return (
     <aside
@@ -42,7 +45,7 @@ export function BookingDetails(props: Props) {
       {ready && form.reschedule && (
         <Alert>
           <AlertDescription>
-            Rescheduling your booking from {formatDateLong(form.reschedule.previousStart, prefs)}, {formatTime(form.reschedule.previousStart, prefs)}.
+            {t("Rescheduling your booking from {date}, {time}.", { date: formatDateLong(form.reschedule.previousStart, prefs), time: formatTime(form.reschedule.previousStart, prefs) })}
           </AlertDescription>
         </Alert>
       )}
@@ -51,12 +54,12 @@ export function BookingDetails(props: Props) {
       </p>
       {ready && form.recurring && (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Repeat className="size-4" aria-hidden /> Can repeat {form.recurring.frequency === "weekly" ? "weekly" : "monthly"}, up to {form.recurring.maxCount} times
+          <Repeat className="size-4" aria-hidden /> {t("Can repeat {frequency}, up to {count} times", { frequency: t(form.recurring.frequency === "weekly" ? "weekly" : "monthly"), count: form.recurring.maxCount })}
         </p>
       )}
       {ready && props.seated && (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Users className="size-4" aria-hidden /> Group event
+          <Users className="size-4" aria-hidden /> {t("Group event")}
         </p>
       )}
       {ready &&
@@ -68,7 +71,7 @@ export function BookingDetails(props: Props) {
       {props.description && <Markdown source={props.description} className="text-sm" />}
       {ready && props.durations.length > 1 && (
         <fieldset>
-          <legend className="mb-1 text-sm font-medium">Duration</legend>
+          <legend className="mb-1 text-sm font-medium">{t("Duration")}</legend>
           <div className="flex flex-wrap gap-2">
             {props.durations.map((d) => (
               <Button key={d} type="button" variant={d === duration ? "default" : "outline"} aria-pressed={d === duration} onClick={() => props.onDuration(d)}>

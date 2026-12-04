@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/lib/i18n/provider";
+
 import { useActionState, useEffect, useState } from "react";
 import { FormField } from "@/components/form-field";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -62,6 +64,7 @@ export function RoutingMessage({ message }: { message: string }) {
 
 /** Public routing form (RTE-001, RTE-006): submits, then follows the resolved target. */
 export function PublicRoutingForm({ formId, name, description, fields, prefill, embed, submit }: Props) {
+  const t = useTranslation();
   const [answers, setAnswers] = useState<Answers>(prefill);
   const [state, action, pending] = useActionState(submit, idle as SubmitState);
   const errors = state.fieldErrors ?? {};
@@ -80,7 +83,7 @@ export function PublicRoutingForm({ formId, name, description, fields, prefill, 
   }, [target, embed]);
 
   if (target?.kind === "message") return <RoutingMessage message={target.message} />;
-  if (target?.kind === "redirect") return <p role="status" className="text-sm text-muted-foreground">Redirecting…</p>;
+  if (target?.kind === "redirect") return <p role="status" className="text-sm text-muted-foreground">{t("Redirecting…")}</p>;
 
   return (
     <form action={action} className="flex flex-col gap-4" data-form-id={formId}>
@@ -89,7 +92,7 @@ export function PublicRoutingForm({ formId, name, description, fields, prefill, 
       {description && <p className="text-sm text-muted-foreground">{description}</p>}
       {state.status === "error" && state.message && !state.fieldErrors && (
         <Alert variant="destructive">
-          <AlertDescription>{state.message}</AlertDescription>
+          <AlertDescription>{state.message ? t(state.message) : null}</AlertDescription>
         </Alert>
       )}
       {fields.map((f) => {
@@ -141,10 +144,10 @@ export function PublicRoutingForm({ formId, name, description, fields, prefill, 
             {f.type === "select" ? (
               <Select value={text} required={f.required} onValueChange={(v) => set(f.key, v === NONE ? "" : v)}>
                 <SelectTrigger id={id} className="w-full" aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined}>
-                  <SelectValue placeholder="Choose…" />
+                  <SelectValue placeholder={t("Choose…")} />
                 </SelectTrigger>
                 <SelectContent>
-                  {!f.required && <SelectItem value={NONE}>Choose…</SelectItem>}
+                  {!f.required && <SelectItem value={NONE}>{t("Choose…")}</SelectItem>}
                   {f.options.map((o) => (
                     <SelectItem key={o} value={o}>
                       {o}
@@ -171,7 +174,7 @@ export function PublicRoutingForm({ formId, name, description, fields, prefill, 
       <div>
         <Button type="submit" disabled={pending}>
           {pending && <Spinner />}
-          {pending ? "Sending…" : "Continue"}
+          {t(pending ? "Sending…" : "Continue")}
         </Button>
       </div>
     </form>

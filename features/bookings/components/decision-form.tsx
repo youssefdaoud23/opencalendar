@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/lib/i18n/provider";
+
 import { useActionState, useState } from "react";
 import { FormField } from "@/components/form-field";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -17,13 +19,14 @@ type Signed = { uid: string; exp: string; sig: string };
  * optional reason for the invitee.
  */
 export function DecisionForm({ bookingId, signed, initial = "accept" }: { bookingId?: string; signed?: Signed; initial?: "accept" | "reject" }) {
+  const t = useTranslation();
   const [decision, setDecision] = useState<"accept" | "reject">(initial);
   const [state, action, pending] = useActionState<ActionState, FormData>(signed ? decideBySignatureAction : decideBookingAction, idle);
 
   if (state.status === "success")
     return (
       <Alert variant="success">
-        <AlertDescription>{state.message}</AlertDescription>
+        <AlertDescription>{state.message ? t(state.message) : null}</AlertDescription>
       </Alert>
     );
 
@@ -40,13 +43,13 @@ export function DecisionForm({ bookingId, signed, initial = "accept" }: { bookin
       )}
       <input type="hidden" name="decision" value={decision} />
       {decision === "reject" && (
-        <FormField label="Reason (sent to the invitee, optional)" htmlFor={`reason-${bookingId ?? signed?.uid}`}>
+        <FormField label={t("Reason (sent to the invitee, optional)")} htmlFor={`reason-${bookingId ?? signed?.uid}`}>
           <Input id={`reason-${bookingId ?? signed?.uid}`} name="reason" maxLength={500} />
         </FormField>
       )}
       {state.status === "error" && (
         <Alert variant="destructive">
-          <AlertDescription>{state.message}</AlertDescription>
+          <AlertDescription>{state.message ? t(state.message) : null}</AlertDescription>
         </Alert>
       )}
       <div className="flex flex-wrap gap-2">
@@ -58,7 +61,7 @@ export function DecisionForm({ bookingId, signed, initial = "accept" }: { bookin
             </Button>
             {!signed && (
               <Button type="button" variant="outline" onClick={() => setDecision("reject")}>
-                Reject…
+                {t("Reject…")}
               </Button>
             )}
           </>
@@ -70,7 +73,7 @@ export function DecisionForm({ bookingId, signed, initial = "accept" }: { bookin
             </Button>
             {!signed && (
               <Button type="button" variant="ghost" onClick={() => setDecision("accept")}>
-                Back
+                {t("Back")}
               </Button>
             )}
           </>

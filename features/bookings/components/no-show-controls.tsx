@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/lib/i18n/provider";
+
 import { useState, useTransition } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldError, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
@@ -9,20 +11,21 @@ type Person = { id: string; label: string; noShow: boolean };
 
 /** BKG-013: toggles no-show for the host and each attendee of a past booking. */
 export function NoShowControls({ bookingId, host, attendees }: { bookingId: string; host: { noShow: boolean }; attendees: Person[] }) {
+  const t = useTranslation();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const people: Person[] = [{ id: "host", label: "You (host)", noShow: host.noShow }, ...attendees];
+  const people: Person[] = [{ id: "host", label: t("You (host)"), noShow: host.noShow }, ...attendees];
 
   const toggle = (target: string, noShow: boolean) =>
     startTransition(async () => {
       const result = await noShowAction({ bookingId, target, noShow });
-      setError(result.status === "error" ? (result.message ?? "That didn't work.") : null);
+      setError(result.status === "error" ? (t(result.message ?? "That didn't work.")) : null);
     });
 
   return (
     <FieldSet className="gap-1.5" disabled={pending}>
       <FieldLegend variant="label" className="mb-1">
-        No-show
+        {t("No-show")}
       </FieldLegend>
       {people.map((p) => (
         <Field key={p.id} orientation="horizontal" data-disabled={pending || undefined}>
