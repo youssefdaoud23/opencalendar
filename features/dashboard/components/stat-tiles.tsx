@@ -1,3 +1,5 @@
+import { requestLocale } from "@/lib/i18n/server";
+import { translate } from "@/lib/i18n/messages";
 import { Clock } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -24,31 +26,35 @@ function Tile({ label, value, children, desktopOnly }: { label: string; value: n
 const meetings = (n: number) => `${n} meeting${n === 1 ? "" : "s"}`;
 
 /** The four numbers across the top (two on phones, plus a pending banner). */
-export function StatTiles({ today, data }: { today: OverviewBooking[]; data: DashboardData }) {
+export async function StatTiles({ today, data }: { today: OverviewBooking[]; data: DashboardData }) {
+  const locale = await requestLocale();
+  const t = (message: string, values?: Record<string, string | number>) => translate(locale, message, values);
   const minutes = today.reduce((sum, b) => sum + Math.round((b.endAt - b.startAt) / 60_000), 0);
   const delta = weekDelta(data.week.count, data.week.previous);
+  const localized = locale === "fr" || locale === "ru";
+  const diff = data.week.count - data.week.previous;
   return (
     <>
-      <section aria-label="At a glance" className="grid grid-cols-2 gap-2.5 md:gap-4 xl:grid-cols-4">
-        <Tile label="Today" value={today.length}>
+      <section aria-label={t("At a glance")} className="grid grid-cols-2 gap-2.5 md:gap-4 xl:grid-cols-4">
+        <Tile label={t("Today")} value={today.length}>
           <span className="text-muted-foreground">
-            {meetings(today.length)} · {bookedMinutes(minutes)} booked
+            {localized ? t("Meetings: {count}", { count: today.length }) : meetings(today.length)} · {bookedMinutes(minutes)} {t("booked")}
           </span>
         </Tile>
-        <Tile label="This week" value={data.week.count}>
-          <span className={delta.tone === "up" ? "text-success" : "text-muted-foreground"}>{delta.text}</span>
+        <Tile label={t("This week")} value={data.week.count}>
+          <span className={delta.tone === "up" ? "text-success" : "text-muted-foreground"}>{localized ? diff > 0 ? t("{count} more than last week", { count: diff }) : diff < 0 ? t("{count} fewer than last week", { count: -diff }) : t("Same as last week") : delta.text}</span>
         </Tile>
-        <Tile label="Needs confirmation" value={data.pendingCount} desktopOnly>
+        <Tile label={t("Needs confirmation")} value={data.pendingCount} desktopOnly>
           {data.pendingCount > 0 ? (
             <Link href="/bookings?tab=unconfirmed" className="font-medium text-highlight-text hover:underline">
-              Review requests →
+              {t("Review requests")} →
             </Link>
           ) : (
-            <span className="text-muted-foreground">All caught up</span>
+            <span className="text-muted-foreground">{t("All caught up")}</span>
           )}
         </Tile>
-        <Tile label="No-shows · 30 days" value={data.noShows.count} desktopOnly>
-          <span className="text-muted-foreground">{data.noShows.of > 0 ? `of ${meetings(data.noShows.of)}` : "No past meetings yet"}</span>
+        <Tile label={t("No-shows · 30 days")} value={data.noShows.count} desktopOnly>
+          <span className="text-muted-foreground">{data.noShows.of > 0 ? localized ? t("of {count} meetings", { count: data.noShows.of }) : `of ${meetings(data.noShows.of)}` : t("No past meetings yet")}</span>
         </Tile>
       </section>
       {data.pendingCount > 0 && (
@@ -58,7 +64,7 @@ export function StatTiles({ today, data }: { today: OverviewBooking[]; data: Das
         >
           <Clock className="size-[18px] shrink-0" aria-hidden />
           <span className="flex-1 text-sm font-medium">
-            {data.pendingCount} booking{data.pendingCount === 1 ? "" : "s"} need{data.pendingCount === 1 ? "s" : ""} confirmation
+            {localized ? t("Pending confirmation: {count}", { count: data.pendingCount }) : `${data.pendingCount} booking${data.pendingCount === 1 ? "" : "s"} need${data.pendingCount === 1 ? "s" : ""} confirmation`}
           </span>
           <span aria-hidden>→</span>
         </Link>

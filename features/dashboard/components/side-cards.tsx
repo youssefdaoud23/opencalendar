@@ -1,3 +1,5 @@
+import { requestLocale } from "@/lib/i18n/server";
+import { translate } from "@/lib/i18n/messages";
 import { Calendar, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -23,7 +25,7 @@ function CardLink({ href, children }: { href: string; children: ReactNode }) {
 }
 
 /** The host's public booking link, ready to copy or open. */
-export function BookingPageCard({
+export async function BookingPageCard({
   url,
   display,
   subtitle,
@@ -35,19 +37,21 @@ export function BookingPageCard({
   /** False until the page has something to book: the address shows dashed and muted. */
   live: boolean;
 }) {
+  const locale = await requestLocale();
+  const t = (message: string) => translate(locale, message);
   return (
     <Card className={cn(cardClass, "gap-3 p-4 md:gap-3.5 md:px-5 md:py-[18px]")}>
       <div className="flex flex-col gap-1">
-        <h2 className="text-base font-semibold">Your booking page</h2>
+        <h2 className="text-base font-semibold">{t("Your booking page")}</h2>
         <p className="hidden text-[13px] text-muted-foreground md:block">{subtitle}</p>
       </div>
       {live && url ? (
         <>
           <div className="hidden h-10 items-center gap-2 rounded-md border border-border bg-background pr-1.5 pl-3 md:flex">
             <span className="flex-1 truncate font-mono text-[13px]">{display}</span>
-            <CopyButton value={url} variant="ghost" size="icon-sm" aria-label="Copy link" className="size-[30px] rounded-md text-muted-foreground" />
+            <CopyButton value={url} variant="ghost" size="icon-sm" aria-label={t("Copy link")} className="size-[30px] rounded-md text-muted-foreground" />
             <Button asChild variant="ghost" size="icon-sm" className="size-[30px] rounded-md text-muted-foreground">
-              <a href={url} target="_blank" rel="noreferrer" aria-label="Open booking page">
+              <a href={url} target="_blank" rel="noreferrer" aria-label={t("Open booking page")}>
                 <ExternalLink aria-hidden />
               </a>
             </Button>
@@ -55,12 +59,12 @@ export function BookingPageCard({
           <p className="truncate font-mono text-[13px] text-muted-foreground md:hidden">{display}</p>
           <div className="grid grid-cols-2 gap-2 md:hidden">
             <CopyButton value={url} variant="outline" className="h-11 rounded-md bg-transparent text-sm">
-              Copy link
+              {t("Copy link")}
             </CopyButton>
             <Button asChild variant="outline" className="h-11 rounded-md bg-transparent text-sm">
               <a href={url} target="_blank" rel="noreferrer">
                 <ExternalLink aria-hidden />
-                Open
+                {t("Open")}
               </a>
             </Button>
           </div>
@@ -75,16 +79,18 @@ export function BookingPageCard({
 }
 
 /** Up to four event types with this week's bookings each. */
-export function EventTypesCard({ eventTypes, weekCounts }: { eventTypes: EventTypeView[]; weekCounts: Record<string, number> }) {
+export async function EventTypesCard({ eventTypes, weekCounts }: { eventTypes: EventTypeView[]; weekCounts: Record<string, number> }) {
+  const locale = await requestLocale();
+  const t = (message: string, values?: Record<string, string | number>) => translate(locale, message, values);
   return (
     <Card className={cn(cardClass, "hidden md:flex")}>
       <div className="flex items-center justify-between px-5 pt-[18px] pb-2.5">
-        <h2 className="text-base font-semibold">Event types</h2>
-        <CardLink href="/event-types">Manage →</CardLink>
+        <h2 className="text-base font-semibold">{t("Event types")}</h2>
+        <CardLink href="/event-types">{t("Manage")} →</CardLink>
       </div>
       {eventTypes.length === 0 ? (
         <p className="px-5 pb-[18px] text-[13px] text-muted-foreground">
-          No event types yet. <CardLink href="/event-types/new">Create one</CardLink>
+          {t("No event types yet.")} <CardLink href="/event-types/new">{t("Create one")}</CardLink>
         </p>
       ) : (
         <ul className="flex flex-col px-2 pb-2">
@@ -96,15 +102,15 @@ export function EventTypesCard({ eventTypes, weekCounts }: { eventTypes: EventTy
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className={cn("truncate text-sm font-medium", off && "text-muted-foreground")}>{et.title}</span>
                     <span className="truncate text-xs text-muted-foreground">
-                      {et.durationMinutes} min · {et.requiresConfirmation ? "requires confirmation" : `/${et.slug}`}
+                      {et.durationMinutes} min · {et.requiresConfirmation ? t("requires confirmation") : `/${et.slug}`}
                     </span>
                   </span>
                   {off ? (
                     <Badge variant="outline" className="h-auto rounded-full border-border px-2 py-0.5 font-normal text-muted-foreground">
-                      {et.enabled ? "Hidden" : "Off"}
+                      {t(et.enabled ? "Hidden" : "Off")}
                     </Badge>
                   ) : (
-                    <span className="text-xs text-muted-foreground tabular-nums">{weekCounts[et.id] ?? 0} this week</span>
+                    <span className="text-xs text-muted-foreground tabular-nums">{weekCounts[et.id] ?? 0} {t("this week")}</span>
                   )}
                 </Link>
               </li>
@@ -119,52 +125,56 @@ export function EventTypesCard({ eventTypes, weekCounts }: { eventTypes: EventTy
 const dateLabel = (date: LocalDate, prefs: FormatPrefs) => formatShortDate(wallToUtc(date, 12 * 60, prefs.timeZone), prefs);
 
 /** The default schedule at a glance: working days, hours and the next date override. */
-export function AvailabilityCard({ schedule, weekStart, today, prefs }: { schedule: ScheduleView | null; weekStart: number; today: LocalDate; prefs: FormatPrefs }) {
+export async function AvailabilityCard({ schedule, weekStart, today, prefs }: { schedule: ScheduleView | null; weekStart: number; today: LocalDate; prefs: FormatPrefs }) {
+  const locale = await requestLocale();
+  const t = (message: string, values?: Record<string, string | number>) => translate(locale, message, values);
   const hours = schedule ? hoursSummary(schedule.rules) : null;
   const override = schedule ? nextOverride(schedule.overrides, today) : null;
   return (
     <Card className={cn(cardClass, "gap-3 p-4 md:gap-3.5 md:px-5 md:py-[18px]")}>
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold">Availability</h2>
+        <h2 className="text-base font-semibold">{t("Availability")}</h2>
         <CardLink href={schedule ? `/availability/${schedule.id}` : "/availability"}>
-          Edit<span className="hidden md:inline">&nbsp;→</span>
+          {t("Edit")}<span className="hidden md:inline">&nbsp;→</span>
         </CardLink>
       </div>
       {schedule ? (
         <>
-          <ul className="hidden grid-cols-7 gap-1.5 md:grid" aria-label="Working days">
+          <ul className="hidden grid-cols-7 gap-1.5 md:grid" aria-label={t("Working days")}>
             {weekdayChips(schedule.rules, weekStart).map((d) => (
               <li
                 key={d.weekday}
-                aria-label={`${d.name}: ${d.on ? "working" : "off"}`}
+                aria-label={`${t(d.name)}: ${t(d.on ? "working" : "off")}`}
                 className={cn(
                   "flex h-8 items-center justify-center rounded-sm text-xs font-medium",
                   d.on ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
                 )}
               >
-                <span aria-hidden>{d.letter}</span>
+                <span aria-hidden>{t(d.name).slice(0, 1)}</span>
               </li>
             ))}
           </ul>
           <div className="flex flex-col gap-1.5 text-[13px]">
-            <span className="hidden md:inline">{hours ? `Working hours · ${hours}` : "No working hours set"}</span>
-            <span className="md:hidden">{hours ? `${workingDaysLabel(schedule.rules, weekStart)} · ${hours}` : "No working hours set"}</span>
+            <span className="hidden md:inline">{hours ? `${t("Working hours")} · ${t(hours)}` : t("No working hours set")}</span>
+            <span className="md:hidden">{hours ? `${locale === "en" || locale === "tr" ? workingDaysLabel(schedule.rules, weekStart) : weekdayChips(schedule.rules, weekStart).filter((d) => d.on).map((d) => t(d.name).slice(0, 3)).join(", ") || t("No working days")} · ${t(hours)}` : t("No working hours set")}</span>
             {override && (
               <span className="text-muted-foreground">
-                Next override: {dateLabel(override.date, prefs)}, {override.unavailable ? "unavailable all day" : "custom hours"}
+                {t("Next override:")} {dateLabel(override.date, prefs)}, {t(override.unavailable ? "unavailable all day" : "custom hours")}
               </span>
             )}
           </div>
         </>
       ) : (
-        <p className="text-[13px] text-muted-foreground">No schedule yet.</p>
+        <p className="text-[13px] text-muted-foreground">{t("No schedule yet.")}</p>
       )}
     </Card>
   );
 }
 
 /** Optional first-run nudge towards conflict checking. */
-export function ConnectCalendarCard() {
+export async function ConnectCalendarCard() {
+  const locale = await requestLocale();
+  const t = (message: string, values?: Record<string, string | number>) => translate(locale, message, values);
   return (
     <Card className={cn(cardClass, "gap-3.5 px-5 py-[18px]")}>
       <div className="flex items-center gap-3">
@@ -172,13 +182,13 @@ export function ConnectCalendarCard() {
           <Calendar className="size-[18px]" strokeWidth={1.8} aria-hidden />
         </span>
         <div className="flex flex-col gap-0.5">
-          <h2 className="text-[15px] font-semibold">Connect a calendar</h2>
-          <span className="text-xs text-muted-foreground">Optional · CalDAV or ICS feed</span>
+          <h2 className="text-[15px] font-semibold">{t("Connect a calendar")}</h2>
+          <span className="text-xs text-muted-foreground">{t("Optional · CalDAV or ICS feed")}</span>
         </div>
       </div>
-      <p className="text-[13px] leading-normal text-muted-foreground">Busy times in your calendar are blocked automatically, so nobody books over them.</p>
+      <p className="text-[13px] leading-normal text-muted-foreground">{t("Busy times in your calendar are blocked automatically, so nobody books over them.")}</p>
       <Button asChild variant="outline" className="h-10 rounded-md bg-transparent text-sm">
-        <Link href="/settings/calendars">Connect calendar</Link>
+        <Link href="/settings/calendars">{t("Connect calendar")}</Link>
       </Button>
     </Card>
   );

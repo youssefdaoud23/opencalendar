@@ -1,3 +1,5 @@
+import { requestLocale } from "@/lib/i18n/server";
+import { translate } from "@/lib/i18n/messages";
 import { CalendarDays, Clock } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -62,12 +64,14 @@ function dayLabel(group: BookingDay<HostBooking>, prefs: FormatPrefs, now: numbe
   const noon = wallToUtc(group.date, 12 * 60, prefs.timeZone);
   const sameYear = group.date.year === localDateOf(now, prefs.timeZone).year;
   const date = sameYear ? formatWeekdayDate(noon, prefs) : formatDateLong(noon, prefs);
-  return group.relative ? `${RELATIVE_WORDS[group.relative]} · ${date}` : date;
+  return group.relative ? `${translate(prefs.locale, RELATIVE_WORDS[group.relative])} · ${date}` : date;
 }
 
 /** Host bookings dashboard (BKG-010). */
 export default async function BookingsPage({ searchParams }: PageProps<"/bookings">) {
   const user = await requireUser();
+  const locale = await requestLocale();
+  const tr = (message: string, values?: Record<string, string | number>) => translate(locale, message, values);
   const params = await searchParams;
   const tab: BookingTab = BOOKING_TABS.includes(params.tab as BookingTab) ? (params.tab as BookingTab) : "upcoming";
   const tz = user.timeZone ?? "UTC";
@@ -111,24 +115,24 @@ export default async function BookingsPage({ searchParams }: PageProps<"/booking
   return (
     <div className={PAGE_CLASS}>
       <PageHeader
-        title="Bookings"
-        description={`Times shown in ${timeZoneLabel(tz, now, prefs.locale)}.`}
+        title={tr("Bookings")}
+        description={tr("Times shown in {zone}.", { zone: timeZoneLabel(tz, now, prefs.locale) })}
         actions={
           <Button asChild variant="outline" className={cn(HEADER_BUTTON_CLASS, "bg-card")}>
             <Link href="/availability/troubleshoot">
               <CalendarDays aria-hidden />
-              Troubleshoot availability
+              {tr("Troubleshoot availability")}
             </Link>
           </Button>
         }
       />
       {typeof params.notice === "string" && NOTICES[params.notice] && (
         <Alert variant="success">
-          <AlertDescription>{NOTICES[params.notice]}</AlertDescription>
+          <AlertDescription>{tr(NOTICES[params.notice])}</AlertDescription>
         </Alert>
       )}
       <nav
-        aria-label="Booking status"
+        aria-label={tr("Booking status")}
         className="-mx-4 flex gap-1 overflow-x-auto border-b border-border px-4 md:mx-0 md:px-0"
       >
         {BOOKING_TABS.map((t) => {
@@ -145,11 +149,11 @@ export default async function BookingsPage({ searchParams }: PageProps<"/booking
                   : "border-transparent text-muted-foreground hover:text-foreground",
               )}
             >
-              {TAB_LABELS[t]}
+              {tr(TAB_LABELS[t])}
               {count && count.n > 0 && (
                 <span className={cn(countPill, count.className)}>
                   {count.n}
-                  <span className="sr-only">{t === "unconfirmed" ? " awaiting confirmation" : " bookings"}</span>
+                  <span className="sr-only">{tr(t === "unconfirmed" ? " awaiting confirmation" : " bookings")}</span>
                 </span>
               )}
             </Link>
@@ -172,21 +176,20 @@ export default async function BookingsPage({ searchParams }: PageProps<"/booking
         >
           <Clock className="size-[18px] shrink-0" aria-hidden />
           <span className="grow text-sm font-medium">
-            {counts.unconfirmed === 1 ? "1 request is" : `${counts.unconfirmed} requests are`} waiting for your
-            decision. Invitees hear back as soon as you answer.
+            {locale === "fr" || locale === "ru" ? tr("Requests awaiting decision: {count}. Invitees hear back as soon as you answer.", { count: counts.unconfirmed }) : `${counts.unconfirmed === 1 ? "1 request is" : `${counts.unconfirmed} requests are`} waiting for your decision. Invitees hear back as soon as you answer.`}
           </span>
           <span className="shrink-0 text-sm font-semibold">
-            Review<span aria-hidden> →</span>
+            {tr("Review")}<span aria-hidden> →</span>
           </span>
         </Link>
       )}
       {bookings.length === 0 ? (
         <Card className="gap-0 px-5 py-8 text-sm text-muted-foreground">
-          No {TAB_LABELS[tab].toLowerCase()} bookings.
+          {locale === "fr" || locale === "ru" ? tr("No bookings in this category.") : `No ${TAB_LABELS[tab].toLowerCase()} bookings.`}
         </Card>
       ) : (
         <section
-          aria-label={`${TAB_LABELS[tab]} bookings`}
+          aria-label={`${tr(TAB_LABELS[tab])} ${tr("Bookings")}`}
           className="overflow-hidden rounded-[12px] border border-border bg-card"
         >
           {groups.map((group, i) => (

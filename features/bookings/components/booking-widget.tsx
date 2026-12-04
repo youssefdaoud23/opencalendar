@@ -118,7 +118,7 @@ export function BookingWidget(props: BookingWidgetProps) {
 
   // Browser-only defaults (BKG-003): detected zone, locale clock convention.
   useEffect(() => {
-    const lang = uiLocale === "fr" ? "fr-FR" : navigator.language || "en-US";
+    const lang = uiLocale === "fr" ? "fr-FR" : uiLocale === "ru" ? "ru-RU" : uiLocale === "tr" ? "tr-TR" : navigator.language || "en-US";
     const tz = props.lockTimeZone ?? (Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC");
     holdToken.current = `${crypto.randomUUID()}${crypto.randomUUID()}`;
     idempotencyKey.current = crypto.randomUUID();

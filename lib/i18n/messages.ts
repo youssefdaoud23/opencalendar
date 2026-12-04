@@ -1,4 +1,4 @@
-/** English source messages with French translations. Unknown messages deliberately fall back to English. */
+/** Shared translation lookup. Unknown strings fall back to English. */
 import { LOCALES, type Locale } from "./config";
 import { frenchMessages } from "./locales/fr";
 import { russianMessages } from "./locales/ru";
@@ -22,8 +22,9 @@ export function browserLocale(header: string | null, fallback: Locale = "en"): L
   return candidates[0]?.locale ?? fallback;
 }
 
-export function translate(locale: string, message: string): string {
+export function translate(locale: string, message: string, values: Record<string, string | number> = {}): string {
   const normalized = normalizeLocale(locale);
   const catalog = normalized ? catalogs[normalized] : undefined;
-  return catalog && Object.hasOwn(catalog, message) ? catalog[message] : message;
+  const text = catalog && Object.hasOwn(catalog, message) ? catalog[message] : message;
+  return text.replace(/\{(\w+)\}/g, (match, key: string) => Object.hasOwn(values, key) ? String(values[key]) : match);
 }

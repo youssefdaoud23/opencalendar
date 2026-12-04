@@ -1,3 +1,5 @@
+import { requestLocale } from "@/lib/i18n/server";
+import { translate } from "@/lib/i18n/messages";
 import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -18,7 +20,7 @@ import { getEnv } from "@/lib/env";
 import { localDateOf } from "@/lib/availability/tz";
 import { requireUser } from "@/lib/auth/session";
 import { requestTime } from "@/lib/clock";
-import { formatWeekdayDate } from "@/lib/format";
+import { formatDuration, formatWeekdayDate } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Home" };
 
@@ -32,6 +34,9 @@ export default async function DashboardPage() {
   const profile = await getProfile(db, user.id);
   const timeZone = profile?.timeZone ?? "UTC";
   const weekStart = profile?.weekStart ?? 1;
+  const locale = await requestLocale();
+  const t = (message: string, values?: Record<string, string | number>) => translate(locale, message, values);
+  const localized = locale === "fr" || locale === "ru";
   const prefs = { locale: profile?.locale ?? "en", timeZone, hour12: profile?.timeFormat === 12 };
 
   const [eventTypes, data, schedules, connections] = await Promise.all([
@@ -50,12 +55,19 @@ export default async function DashboardPage() {
   const publicTypes = eventTypes.filter((et) => et.enabled && !et.hidden).length;
   const firstName = (profile?.name ?? user.name).split(" ")[0];
   const groups = dayGroups(data.upcoming, now, timeZone);
+  function localizedSummary() {
+    if (!data.today.length) return t("No meetings today.");
+    const intro = t("Meetings today: {count}.", { count: data.today.length });
+    if (data.today.some((b) => b.startAt <= now && b.endAt > now)) return `${intro} ${t("A meeting is in progress.")}`;
+    const next = data.today.find((b) => b.startAt > now);
+    return `${intro} ${next ? t("Next meeting in {duration}.", { duration: formatDuration(Math.max(1, Math.round((next.startAt - now) / 60_000)), locale) }) : t("That\'s all for today.")}`;
+  }
 
   const steps: SetupStep[] = [
-    { id: "email", done: Boolean(profile?.emailVerified), description: `We sent a link to ${profile?.email ?? user.email}.` },
-    { id: "username", done: Boolean(username), description: `Your booking page lives at ${host}/your-name.` },
+    { id: "email", done: Boolean(profile?.emailVerified), description: t("We sent a link to {email}.", { email: profile?.email ?? user.email }) },
+    { id: "username", done: Boolean(username), description: t("Your booking page lives at {url}.", { url: `${host}/your-name` }) },
     { id: "timeZone", done: timeZone !== "UTC" },
-    { id: "eventType", done: eventTypes.length > 0, description: "A meeting people can book, like a 30-minute intro call." },
+    { id: "eventType", done: eventTypes.length > 0, description: t("A meeting people can book, like a 30-minute intro call.") },
   ];
   const stepsLeft = steps.filter((s) => !s.done).length;
 
@@ -65,8 +77,8 @@ export default async function DashboardPage() {
       display={`${host}/${username ?? "your-name"}`}
       subtitle={
         eventTypes.length > 0
-          ? `${publicTypes} public event type${publicTypes === 1 ? "" : "s"} · ${timeZone.replaceAll("_", " ")}`
-          : "Live once you add an event type."
+          ? `${localized ? t("Public event types: {count}", { count: publicTypes }) : `${publicTypes} public event type${publicTypes === 1 ? "" : "s"}`} · ${timeZone.replaceAll("_", " ")}`
+          : t("Live once you add an event type.")
       }
       live={Boolean(pageUrl) && eventTypes.length > 0}
     />
@@ -77,8 +89,8 @@ export default async function DashboardPage() {
     return (
       <div className="flex w-full max-w-[1104px] flex-col gap-5 md:gap-7">
         <header className="flex flex-col gap-1 md:gap-1.5">
-          <h1 className="text-2xl font-semibold tracking-[-0.02em] md:text-[28px] md:leading-9">Welcome, {firstName}</h1>
-          <p className="text-sm text-muted-foreground">{stepsLeftText(stepsLeft)}</p>
+          <h1 className="text-2xl font-semibold tracking-[-0.02em] md:text-[28px] md:leading-9">{t("Welcome, {name}", { name: firstName })}</h1>
+          <p className="text-sm text-muted-foreground">{localized ? t("Setup steps remaining: {count}", { count: stepsLeft }) : stepsLeftText(stepsLeft)}</p>
         </header>
         <div className="grid items-start gap-4 md:gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
           <SetupCard steps={steps} />
@@ -97,20 +109,20 @@ export default async function DashboardPage() {
         <div className="flex flex-col gap-1 md:gap-1.5">
           <p className="text-[13px] text-muted-foreground">{formatWeekdayDate(now, prefs)}</p>
           <h1 className="text-2xl font-semibold tracking-[-0.02em] md:text-[28px] md:leading-9">
-            {greeting(now, timeZone)}, {firstName}
+            {t(greeting(now, timeZone))}, {firstName}
           </h1>
-          <p className="hidden text-sm text-muted-foreground md:block">{todaySummary(data.today, now)}</p>
+          <p className="hidden text-sm text-muted-foreground md:block">{localized ? localizedSummary() : todaySummary(data.today, now)}</p>
         </div>
         <div className="hidden gap-2 md:flex">
           {pageUrl && (
             <CopyButton value={pageUrl} variant="outline" className={`${headerButton} bg-card`}>
-              Copy booking link
+              {t("Copy booking link")}
             </CopyButton>
           )}
           <Button asChild className={headerButton}>
             <Link href="/event-types/new">
               <Plus aria-hidden />
-              New event type
+              {t("New event type")}
             </Link>
           </Button>
         </div>

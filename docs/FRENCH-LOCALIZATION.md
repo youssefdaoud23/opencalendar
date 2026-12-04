@@ -33,6 +33,11 @@
 - French and Russian system-generated confirmations, cancellations, requests, declines and reschedule requests now localize the subject, booking facts, CTA and default footer using recipient locale. ICS attachments and links are unchanged. French/Russian account and invitation emails share the same catalog; custom branding and custom workflow content stay untouched.
 - Added tests for French/Russian booking email rendering and attachment preservation, and Russian sign-in links. These tests are written but not yet executed.
 
+## Phase 7 — public booking management and dashboard
+
+- Localized public booking confirmation/manage page, verification screen, Russian date/clock formatting, dashboard onboarding, overview cards and booking list headings. Dynamic names and links remain unchanged. Shared placeholder interpolation introduced. French and Russian catalogs extended.
+- Remaining: deep event editor, availability editor, administration, routing forms, booking row/detail actions, provider reconnect notifications, custom workflow controls and final UI audit. No claim of complete French coverage yet.
+
 ## Remaining work
 
 - Complete all dashboard, availability, administration, integration, event editing and public booking screens (including layout selector, errors, confirmations and reschedules).

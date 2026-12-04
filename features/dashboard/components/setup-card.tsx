@@ -1,3 +1,5 @@
+import { requestLocale } from "@/lib/i18n/server";
+import { translate } from "@/lib/i18n/messages";
 import { CalendarCheck, Check } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -24,7 +26,9 @@ const ACTIONS: Partial<Record<SetupStep["id"], { href: string; label: string }>>
 const ctaClass = "h-10 shrink-0 rounded-md px-4 text-sm";
 const dotClass = "flex size-7 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold";
 
-function StepRow({ step, index, current }: { step: SetupStep; index: number; current: boolean }) {
+async function StepRow({ step, index, current }: { step: SetupStep; index: number; current: boolean }) {
+  const locale = await requestLocale();
+  const t = (message: string, values?: Record<string, string | number>) => translate(locale, message, values);
   if (step.done)
     return (
       <li className="flex items-center gap-4 border-t border-border px-4 py-4 md:px-6">
@@ -32,11 +36,11 @@ function StepRow({ step, index, current }: { step: SetupStep; index: number; cur
           <Check className="size-3.5" strokeWidth={3} aria-hidden />
         </span>
         <span className="flex-1 text-sm font-medium text-muted-foreground line-through">
-          <span className="sr-only">Done: </span>
-          {TITLES[step.id]}
+          <span className="sr-only">{t("Done: ")}</span>
+          {t(TITLES[step.id])}
         </span>
         <span aria-hidden className="text-xs text-success">
-          Done
+          {t("Done")}
         </span>
       </li>
     );
@@ -53,12 +57,12 @@ function StepRow({ step, index, current }: { step: SetupStep; index: number; cur
       ) : (
         <>
           <div className="flex min-w-48 flex-1 flex-col gap-1">
-            <span className={cn("text-sm", current ? "font-semibold" : "font-medium")}>{TITLES[step.id]}</span>
+            <span className={cn("text-sm", current ? "font-semibold" : "font-medium")}>{t(TITLES[step.id])}</span>
             {step.description && <span className="text-[13px] text-muted-foreground">{step.description}</span>}
           </div>
           {action && (
             <Button asChild variant={current ? "default" : "outline"} className={cn(ctaClass, !current && "bg-transparent")}>
-              <Link href={action.href}>{action.label}</Link>
+              <Link href={action.href}>{t(action.label)}</Link>
             </Button>
           )}
         </>
@@ -68,21 +72,23 @@ function StepRow({ step, index, current }: { step: SetupStep; index: number; cur
 }
 
 /** First-run checklist with progress; the first open step is highlighted. */
-export function SetupCard({ steps }: { steps: SetupStep[] }) {
+export async function SetupCard({ steps }: { steps: SetupStep[] }) {
+  const locale = await requestLocale();
+  const t = (message: string, values?: Record<string, string | number>) => translate(locale, message, values);
   const done = steps.filter((s) => s.done).length;
   const currentIndex = steps.findIndex((s) => !s.done);
   return (
     <Card className={cardClass}>
       <div className="flex flex-col gap-3 px-4 py-5 md:px-6">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold">Get set up</h2>
+          <h2 className="text-base font-semibold">{t("Get set up")}</h2>
           <span className="text-[13px] text-muted-foreground tabular-nums">
-            {done} of {steps.length} done
+            {t("{done} of {total} done", { done, total: steps.length })}
           </span>
         </div>
         <Progress
           value={(done / steps.length) * 100}
-          aria-label="Setup progress"
+          aria-label={t("Setup progress")}
           className="h-1.5 *:data-[slot=progress-indicator]:rounded-full *:data-[slot=progress-indicator]:bg-highlight"
         />
       </div>
@@ -96,7 +102,9 @@ export function SetupCard({ steps }: { steps: SetupStep[] }) {
 }
 
 /** Stands in for the bookings list until the first booking arrives. */
-export function EmptyBookings() {
+export async function EmptyBookings() {
+  const locale = await requestLocale();
+  const t = (message: string, values?: Record<string, string | number>) => translate(locale, message, values);
   return (
     <section
       aria-labelledby="no-bookings"
@@ -106,10 +114,10 @@ export function EmptyBookings() {
         <CalendarCheck className="size-5" strokeWidth={1.8} aria-hidden />
       </span>
       <h2 id="no-bookings" className="text-[15px] font-semibold">
-        No bookings yet
+        {t("No bookings yet")}
       </h2>
       <p className="max-w-[360px] text-[13px] leading-normal text-muted-foreground">
-        When someone books a time, it appears here with everything you need to join.
+        {t("When someone books a time, it appears here with everything you need to join.")}
       </p>
     </section>
   );

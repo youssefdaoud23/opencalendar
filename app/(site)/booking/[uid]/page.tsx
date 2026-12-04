@@ -1,3 +1,5 @@
+import { requestLocale } from "@/lib/i18n/server";
+import { translate } from "@/lib/i18n/messages";
 import { CalendarPlus, Check, X } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -23,6 +25,8 @@ export const metadata: Metadata = { title: "Your booking", robots: { index: fals
  * sees attendee details and can cancel or reschedule; without it only the basics are shown.
  */
 export default async function BookingPage({ params, searchParams }: PageProps<"/booking/[uid]">) {
+  const locale = await requestLocale();
+  const t = (message: string, values?: Record<string, string | number>) => translate(locale, message, values);
   const { uid } = await params;
   const { token, new: isNew } = await searchParams;
   const tokenValue = typeof token === "string" ? token : null;
@@ -63,7 +67,7 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
             {cancelled ? <X className="size-5" /> : <Check className="size-5" />}
           </span>
           <h1 className="text-xl font-semibold">
-            {b.status === "rejected"
+            {t(b.status === "rejected"
               ? "This booking request was declined"
               : cancelled
                 ? b.rescheduled
@@ -73,24 +77,24 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
                   ? "Waiting for the host to confirm"
                   : isNew
                     ? "You are scheduled"
-                    : "Your booking"}
+                    : "Your booking")}
           </h1>
         </div>
-        {isNew && !cancelled && !pending && <p className="text-sm text-muted-foreground">A calendar invitation is on its way to your email.</p>}
-        {pending && <p className="text-sm text-muted-foreground">{host.name} needs to accept this request. You’ll get an email with the calendar invitation once they do.</p>}
-        {series.length > 1 && <p className="text-sm text-muted-foreground">Part of a recurring booking: {series.length} upcoming occurrences.</p>}
+        {isNew && !cancelled && !pending && <p className="text-sm text-muted-foreground">{t("A calendar invitation is on its way to your email.")}</p>}
+        {pending && <p className="text-sm text-muted-foreground">{t("{name} needs to accept this request. You’ll get an email with the calendar invitation once they do.", { name: host.name })}</p>}
+        {series.length > 1 && <p className="text-sm text-muted-foreground">{t("Part of a recurring booking: {count} upcoming occurrences.", { count: series.length })}</p>}
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-          <dt className="text-muted-foreground">What</dt>
+          <dt className="text-muted-foreground">{t("What")}</dt>
           <dd className="font-medium">{title}</dd>
-          <dt className="text-muted-foreground">When</dt>
+          <dt className="text-muted-foreground">{t("When")}</dt>
           <dd className={cancelled ? "line-through" : ""}>
             <LocalTime start={start} end={end} />
           </dd>
-          <dt className="text-muted-foreground">{found.hosts.length > 1 ? "Hosts" : "Host"}</dt>
+          <dt className="text-muted-foreground">{t(found.hosts.length > 1 ? "Hosts" : "Host")}</dt>
           <dd>{found.hosts.map((h) => h.name).join(", ")}</dd>
           {canManage && (
             <>
-              <dt className="text-muted-foreground">Invitees</dt>
+              <dt className="text-muted-foreground">{t("Invitees")}</dt>
               <dd>
                 <ul>
                   {attendees.map((a) => (
@@ -104,15 +108,15 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
           )}
           {canManage && b.locationKind && (
             <>
-              <dt className="text-muted-foreground">Where</dt>
+              <dt className="text-muted-foreground">{t("Where")}</dt>
               <dd className="break-all">
-                <LocationDetails kind={b.locationKind} value={location} />
+                <LocationDetails kind={b.locationKind} value={location} locale={locale} />
               </dd>
             </>
           )}
           {canManage && (b.cancellationReason || b.rejectionReason) && cancelled && (
             <>
-              <dt className="text-muted-foreground">Reason</dt>
+              <dt className="text-muted-foreground">{t("Reason")}</dt>
               <dd>{b.rejectionReason ?? b.cancellationReason}</dd>
             </>
           )}
@@ -123,7 +127,7 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
           <Separator />
           <div className="flex flex-col gap-2">
             <p className="flex items-center gap-2 text-sm font-medium">
-              <CalendarPlus className="size-4" aria-hidden /> Add to calendar
+              <CalendarPlus className="size-4" aria-hidden /> {t("Add to calendar")}
             </p>
             <div className="flex flex-wrap gap-2">
               <Button asChild variant="outline">
@@ -152,7 +156,7 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
           <div className="flex flex-wrap items-start gap-2">
             {selfReschedule && bookingPath && (
               <Button asChild>
-                <Link href={`${bookingPath}?reschedule=${encodeURIComponent(uid)}&token=${encodeURIComponent(tokenValue)}`}>Reschedule</Link>
+                <Link href={`${bookingPath}?reschedule=${encodeURIComponent(uid)}&token=${encodeURIComponent(tokenValue)}`}>{t("Reschedule")}</Link>
               </Button>
             )}
             <CancelBookingForm uid={uid} token={tokenValue} label={seat ? "Cancel my seat" : pending ? "Withdraw request" : "Cancel booking"} series={series.length > 1} />
@@ -161,15 +165,15 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
         ) : (
           <>
           <Separator />
-          <p className="text-sm text-muted-foreground">This booking can’t be changed online anymore. Please contact {host.name} directly.</p>
+          <p className="text-sm text-muted-foreground">{t("This booking can’t be changed online anymore. Please contact {name} directly.", { name: host.name })}</p>
           </>
         ))}
         {cancelled && bookingPath && (
           <Alert>
             <AlertDescription>
-              Need a new time?{" "}
+              {t("Need a new time?")}{" "}
               <Link className="font-medium" href={bookingPath}>
-                Book again
+                {t("Book again")}
               </Link>
             </AlertDescription>
           </Alert>
@@ -183,18 +187,19 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
 const VIDEO_NAMES: Record<string, string> = { google_meet: "Google Meet", ms_teams: "Microsoft Teams", zoom: "Zoom", jitsi: "Jitsi Meet", link: "Meeting link" };
 
 /** Location details for participants (INT-010/011). */
-function LocationDetails({ kind, value }: { kind: string; value: string | null }) {
+function LocationDetails({ kind, value, locale }: { kind: string; value: string | null; locale: string }) {
+  const t = (message: string, values?: Record<string, string | number>) => translate(locale, message, values);
   const link = (url: string, label?: string) => (
     <a href={url} className="underline" rel="noopener noreferrer" target="_blank">
       {label ?? url}
     </a>
   );
   if (kind in VIDEO_NAMES) {
-    if (value && /^https?:\/\//.test(value)) return <>{VIDEO_NAMES[kind]}: {link(value)}</>;
-    return <>{VIDEO_NAMES[kind]} (the link will be in your confirmation email)</>;
+    if (value && /^https?:\/\//.test(value)) return <>{t(VIDEO_NAMES[kind])}: {link(value)}</>;
+    return <>{t(VIDEO_NAMES[kind])} {t("(the link will be in your confirmation email)")}</>;
   }
-  if (kind === "in_person" && value) return <>{value} · {link(mapLink(value), "Open map")}</>;
-  if ((kind === "phone_host" || kind === "phone") && value) return <>Call {link(`tel:${value}`, value)}</>;
-  if (kind === "phone_attendee" && value) return <>The host will call you at {value}</>;
+  if (kind === "in_person" && value) return <>{value} · {link(mapLink(value), t("Open map"))}</>;
+  if ((kind === "phone_host" || kind === "phone") && value) return <>{t("Call")} {link(`tel:${value}`, value)}</>;
+  if (kind === "phone_attendee" && value) return <>{t("The host will call you at {number}", { number: value })}</>;
   return <>{value}</>;
 }
