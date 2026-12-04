@@ -28,6 +28,11 @@
 - Central locale registry supports en/tr/fr/ru, including profile validation, default locale and backward-compatible queued email payloads. French and Russian catalogs are separate files. Russian is experimental; missing labels fall back to English and existing French UI is preserved.
 - Added French/Russian public event list, layout selector and cancellation controls. Added normalization and Russian profile validation tests. Full UI, emails and test execution remain in progress.
 
+## Phase 6 — multilingual booking and account emails
+
+- French and Russian system-generated confirmations, cancellations, requests, declines and reschedule requests now localize the subject, booking facts, CTA and default footer using recipient locale. ICS attachments and links are unchanged. French/Russian account and invitation emails share the same catalog; custom branding and custom workflow content stay untouched.
+- Added tests for French/Russian booking email rendering and attachment preservation, and Russian sign-in links. These tests are written but not yet executed.
+
 ## Remaining work
 
 - Complete all dashboard, availability, administration, integration, event editing and public booking screens (including layout selector, errors, confirmations and reschedules).
