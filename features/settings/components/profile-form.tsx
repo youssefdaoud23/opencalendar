@@ -1,5 +1,9 @@
 "use client";
 
+import { LOCALE_LABELS } from "@/lib/i18n/config";
+
+import { useTranslation } from "@/lib/i18n/provider";
+
 import { useActionState, useState } from "react";
 import { FormField } from "@/components/form-field";
 import { HEADER_BUTTON_CLASS, PageHeader } from "@/components/page-header";
@@ -21,7 +25,7 @@ import { SettingsSection, settingsCardClass } from "./settings-section";
 
 const FORM_ID = "profile-settings";
 const WEEK_START_LABELS: Record<number, string> = { 0: "Sunday", 1: "Monday", 6: "Saturday" };
-const LOCALE_LABELS: Record<string, string> = { en: "English", tr: "Türkçe" };
+
 /** Design field height: 40px, 8px corners. */
 const FIELD_CLASS = "h-10 rounded-md";
 const fieldsCardClass = cn(settingsCardClass, "flex flex-col gap-5 p-4 md:px-6 md:py-5");
@@ -69,6 +73,7 @@ type ProfileFormProps = {
 
 /** Page header (with the save button) and the Profile, Region, Appearance and Booking sections. */
 export function ProfileForm({ profile, timeZones, host, isAdmin }: ProfileFormProps) {
+  const t = useTranslation();
   const [dirty, setDirty] = useState(false);
   const [timeZone, setTimeZone] = useState(profile.timeZone);
   const [timeFormat, setTimeFormat] = useState(String(profile.timeFormat));
@@ -85,25 +90,25 @@ export function ProfileForm({ profile, timeZones, host, isAdmin }: ProfileFormPr
   return (
     <>
       <PageHeader
-        title="Settings"
-        description="Your profile and how dates and times are shown to you and your invitees."
+        title={t("Settings")}
+        description={t("Your profile and how dates and times are shown to you and your invitees.")}
         actions={
           <>
-            {dirty && <span className="text-[13px] text-muted-foreground">Unsaved changes</span>}
+            {dirty && <span className="text-[13px] text-muted-foreground">{t("Unsaved changes")}</span>}
             <Button type="submit" form={FORM_ID} disabled={pending} className={HEADER_BUTTON_CLASS}>
               {pending && <Spinner />}
-              {pending ? "Saving…" : "Save settings"}
+              {pending ? t("Saving…") : t("Save settings")}
             </Button>
           </>
         }
       />
       {state.message && (
         <Alert variant={state.status === "success" ? "success" : "destructive"}>
-          <AlertDescription>{state.message}</AlertDescription>
+          <AlertDescription>{t(state.message)}</AlertDescription>
         </Alert>
       )}
       <form id={FORM_ID} action={action} onChange={markDirty} className="flex flex-col gap-5 md:gap-7">
-        <SettingsSection id="profile" title="Profile" description="Shown on your booking page and in emails.">
+        <SettingsSection id="profile" title={t("Profile")} description={t("Shown on your booking page and in emails.")}>
           <div className={fieldsCardClass}>
             <div className="flex items-center gap-4">
               <span aria-hidden className="flex size-14 shrink-0 items-center justify-center rounded-full bg-muted text-lg font-semibold">
@@ -113,15 +118,15 @@ export function ProfileForm({ profile, timeZones, host, isAdmin }: ProfileFormPr
                 <span className="truncate text-sm font-semibold">{profile.name}</span>
                 <span className="truncate text-[13px] text-muted-foreground">
                   {profile.email}
-                  {isAdmin && " · Instance administrator"}
+                  {isAdmin && t(" · Instance administrator")}
                 </span>
               </div>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <FormField label="Name" htmlFor="name" error={errors.name}>
+              <FormField label={t("Name")} htmlFor="name" error={errors.name}>
                 <Input id="name" name="name" defaultValue={profile.name} required maxLength={100} className={FIELD_CLASS} {...invalid("name")} />
               </FormField>
-              <FormField label="Username" htmlFor="username" error={errors.username}>
+              <FormField label={t("Username")} htmlFor="username" error={errors.username}>
                 <InputGroup className={cn(FIELD_CLASS, "has-[>[data-align=inline-start]]:[&>input]:pl-3")}>
                   <InputGroupAddon className="h-full max-w-[55%] self-stretch rounded-l-[7px] border-r border-input bg-background px-3 font-normal">
                     <span className="truncate">{host}/</span>
@@ -142,9 +147,9 @@ export function ProfileForm({ profile, timeZones, host, isAdmin }: ProfileFormPr
           </div>
         </SettingsSection>
 
-        <SettingsSection id="region" title="Region and time" description="Your booking page opens in the invitee's own time zone; these are yours.">
+        <SettingsSection id="region" title={t("Region and time")} description={t("Your booking page opens in the invitee's own time zone; these are yours.")}>
           <div className={cn(fieldsCardClass, "grid gap-4 sm:grid-cols-2")}>
-            <FormField label="Time zone" htmlFor="timeZone" error={errors.timeZone}>
+            <FormField label={t("Time zone")} htmlFor="timeZone" error={errors.timeZone}>
               <div className="relative">
                 <Combobox
                   key={profile.timeZone}
@@ -156,8 +161,8 @@ export function ProfileForm({ profile, timeZones, host, isAdmin }: ProfileFormPr
                     setTimeZone(value);
                     markDirty();
                   }}
-                  searchPlaceholder="Search time zones…"
-                  emptyText="No time zone found."
+                  searchPlaceholder={t("Search time zones…")}
+                  emptyText={t("No time zone found.")}
                   className={cn(FIELD_CLASS, "pr-36 [&>svg]:hidden")}
                   {...invalid("timeZone")}
                 />
@@ -168,13 +173,13 @@ export function ProfileForm({ profile, timeZones, host, isAdmin }: ProfileFormPr
                 />
               </div>
             </FormField>
-            <SelectField id="locale" label="Language" error={errors.locale} defaultValue={profile.locale} options={LOCALE_LABELS} invalid={invalid("locale")} />
+            <SelectField id="locale" label={t("Language")} error={errors.locale} defaultValue={profile.locale} options={LOCALE_LABELS} invalid={invalid("locale")} />
             <SelectField
               id="weekStart"
-              label="Week starts on"
+              label={t("Week starts on")}
               error={errors.weekStart}
               defaultValue={String(profile.weekStart)}
-              options={WEEK_START_LABELS}
+              options={Object.fromEntries(Object.entries(WEEK_START_LABELS).map(([key, label]) => [key, t(label)]))}
               invalid={invalid("weekStart")}
             />
             <div className="flex flex-col gap-1.5">
@@ -191,18 +196,18 @@ export function ProfileForm({ profile, timeZones, host, isAdmin }: ProfileFormPr
           </div>
         </SettingsSection>
 
-        <SettingsSection id="appearance" title="Appearance" description="Only changes how the dashboard looks to you.">
+        <SettingsSection id="appearance" title={t("Appearance")} description={t("Only changes how the dashboard looks to you.")}>
           <div className={settingsCardClass}>
             <ThemeTiles defaultValue={profile.theme} onValueChange={markDirty} />
             {errors.theme && <FieldError className="px-6 pb-4">{errors.theme}</FieldError>}
           </div>
         </SettingsSection>
 
-        <SettingsSection id="booking" title="Booking" description="How others can book you.">
+        <SettingsSection id="booking" title={t("Booking")} description={t("How others can book you.")}>
           <div className={cn(settingsCardClass, "flex items-center gap-4 p-4 md:px-6 md:py-5")}>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <label htmlFor="allowDynamicGroup" className="text-sm font-medium">
-                Allow group bookings with you
+                {t("Allow group bookings with you")}
               </label>
               <span id="allowDynamicGroup-hint" className="text-[13px] text-muted-foreground">
                 Teammates can be booked together with you, e.g. {host}/{profile.username ?? "you"}+teammate, on your default schedule.

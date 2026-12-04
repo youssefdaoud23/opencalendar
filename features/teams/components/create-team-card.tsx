@@ -1,3 +1,4 @@
+import { translate } from "@/lib/i18n/messages";
 import { Plus } from "lucide-react";
 import type { ActionState } from "@/lib/actions";
 import { TeamForm } from "./team-form";
@@ -6,10 +7,13 @@ import { TeamForm } from "./team-form";
 export function CreateTeamCard({
   action,
   appUrl,
+  locale = "en",
 }: {
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
   appUrl: string;
+  locale?: string;
 }) {
+  const t = (message: string) => translate(locale, message);
   return (
     <section
       id="create-team"
@@ -21,13 +25,13 @@ export function CreateTeamCard({
           <Plus className="size-5" />
         </span>
         <h2 id="create-team-heading" className="text-[15px] font-semibold">
-          Create a team
+          {t("Create a team")}
         </h2>
         <p className="max-w-[240px] text-[13px] leading-normal text-muted-foreground">
-          Invite people by email, then share event types that book whoever is free.
+          {t("Invite people by email, then share event types that book whoever is free.")}
         </p>
       </div>
-      <TeamForm action={action} appUrl={appUrl} submitLabel="Create team" stacked />
+      <TeamForm action={action} appUrl={appUrl} submitLabel={t("Create team")} stacked />
     </section>
   );
 }

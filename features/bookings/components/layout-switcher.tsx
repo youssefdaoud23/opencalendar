@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/lib/i18n/provider";
+
 import { CalendarDays, CalendarRange, Rows3 } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -14,13 +16,14 @@ const OPTIONS: Record<BookingLayout, { label: string; Icon: typeof CalendarDays 
 
 /** Month / Week / Column switcher in the booking widget (hidden on phones, which get Column). */
 export function LayoutSwitcher({ value, onChange }: { value: BookingLayout; onChange: (layout: BookingLayout) => void }) {
+  const t = useTranslation();
   return (
     <ToggleGroup
       type="single"
       variant="outline"
       size="sm"
       spacing={0}
-      aria-label="Layout"
+      aria-label={t("Layout")}
       value={value}
       onValueChange={(v) => {
         const layout = parseLayout(v);
@@ -32,7 +35,7 @@ export function LayoutSwitcher({ value, onChange }: { value: BookingLayout; onCh
         return (
           <ToggleGroupItem key={layout} value={layout} className="px-2.5">
             <Icon aria-hidden data-icon="inline-start" />
-            {label}
+            {t(label)}
           </ToggleGroupItem>
         );
       })}

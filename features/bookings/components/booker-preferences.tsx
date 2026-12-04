@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/lib/i18n/provider";
+
 import { Globe } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -24,6 +26,7 @@ type Props = {
  * start higher on the screen; wide panels always show them.
  */
 export function BookerPreferences(props: Props) {
+  const t = useTranslation();
   const { hour12 } = props;
   const [open, setOpen] = useState(false);
   const zone = (props.lockTimeZone ?? props.tzInput).replaceAll("_", " ");
@@ -40,17 +43,17 @@ export function BookerPreferences(props: Props) {
         <span className="min-w-0 flex-1 truncate">
           {zone} · {hour12 ? "12h" : "24h"}
         </span>
-        <span className="shrink-0 font-medium text-foreground">{open ? "Done" : "Change"}</span>
+        <span className="shrink-0 font-medium text-foreground">{open ? t("Done") : t("Change")}</span>
       </button>
       <div id="booker-preferences" className={cn("flex-wrap items-end gap-3 @xl/panel:flex", open ? "mt-2 flex" : "hidden")}>
         {props.lockTimeZone ? (
           <p className="flex items-center gap-1 text-sm">
-            <Globe className="size-4" aria-hidden /> Times in {props.lockTimeZone.replaceAll("_", " ")}
+            <Globe className="size-4" aria-hidden /> {t("Times in")} {props.lockTimeZone.replaceAll("_", " ")}
           </p>
         ) : (
           <div className="flex w-full flex-col gap-1.5 @xl/panel:w-auto">
             <Label htmlFor="tz" className="gap-1">
-              <Globe className="size-4" aria-hidden /> Time zone
+              <Globe className="size-4" aria-hidden /> {t("Time zone")}
             </Label>
             <Input
               id="tz"
@@ -69,7 +72,7 @@ export function BookerPreferences(props: Props) {
             </datalist>
           </div>
         )}
-        <div role="group" aria-label="Clock format" className="flex">
+        <div role="group" aria-label={t("Clock format")} className="flex">
           <Button type="button" variant={hour12 ? "default" : "outline"} aria-pressed={hour12} className="rounded-r-none" onClick={() => props.onHour12(true)}>
             12h
           </Button>

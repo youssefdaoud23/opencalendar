@@ -3,6 +3,50 @@ import { DEFAULT_EMAIL_BRANDING } from "@/features/instance/email-branding";
 import { renderEmail } from "./templates";
 
 describe("renderEmail", () => {
+  it.each(["fr", "ru"] as const)("localizes booking confirmations without changing ICS data (%s)", async (locale) => {
+    const ics = { method: "REQUEST" as const, content: "BEGIN:VCALENDAR\nEND:VCALENDAR" };
+    const mail = await renderEmail({
+      template: "booking-scheduled",
+      props: { audience: "attendee", title: "Customer meeting", start: Date.parse("2030-01-07T10:00:00Z"), end: Date.parse("2030-01-07T10:30:00Z"), timeZone: "Europe/Paris", locale, hour12: false, hostName: "Ada", attendeeName: "Grace", attendeeEmail: "grace@example.com", ics, rescheduled: false, manageUrl: "https://x.test/manage" },
+    });
+    expect(mail.subject).toContain(locale === "fr" ? "Confirmé" : "Подтверждено");
+    expect(mail.html).toContain(`lang="${locale}"`);
+    expect(mail.text).toContain("https://x.test/manage");
+    expect(mail.calendar).toEqual(ics);
+  });
+  it("renders Russian sign-in email", async () => {
+    const mail = await renderEmail({ template: "magic-link", props: { locale: "ru", url: "https://x.test/m" } });
+    expect(mail.subject).toBe("Ваша ссылка для входа");
+    expect(mail.text).toContain("15 минут");
+  });
+
+  it("renders French account emails and retains their links and expiry", async () => {
+    const url = "https://x.test/auth?token=abc";
+    const verify = await renderEmail({ template: "verify-email", props: { name: "Ada", url, locale: "fr" } });
+    const reset = await renderEmail({ template: "reset-password", props: { name: "Ada", url, locale: "fr" } });
+    const magic = await renderEmail({ template: "magic-link", props: { url, locale: "fr" } });
+    expect(verify.subject).toBe("Vérifiez votre adresse e-mail");
+    expect(verify.text).toContain("24 heures");
+    expect(reset.text).toContain("60 minutes");
+    expect(magic.text).toContain("15 minutes");
+    for (const email of [verify, reset, magic]) {
+      expect(email.html).toContain('lang="fr"');
+      expect(email.text).toContain(url);
+    }
+  });
+
+  it("renders a French team invitation with the correct language and link", async () => {
+    const email = await renderEmail({
+      template: "team-invitation",
+      props: { inviterName: "Ada", teamName: "Sales", role: "member", url: "https://x.test/i", locale: "fr" },
+    });
+    expect(email.subject).toBe("Ada vous invite à rejoindre Sales sur OpenCalendar");
+    expect(email.html).toContain('lang="fr"');
+    expect(email.text).toContain("14 jours");
+    expect(email.text).toContain("https://x.test/i");
+    expect(email.text).toContain("Envoyé par OpenCalendar.");
+  });
+
   it("renders the verification email with the link in html and text", async () => {
     const email = await renderEmail({
       template: "verify-email",

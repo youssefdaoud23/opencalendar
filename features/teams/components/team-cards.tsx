@@ -1,3 +1,4 @@
+import { translate } from "@/lib/i18n/messages";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -22,10 +23,10 @@ export function TeamLogo({ name, logoUrl, className }: { name: string; logoUrl: 
   );
 }
 
-export function RolePill({ role }: { role: TeamCard["role"] }) {
+export function RolePill({ role, locale = "en" }: { role: TeamCard["role"]; locale?: string }) {
   return (
     <Badge variant={role === "member" ? "outline" : "muted"} className={role === "member" ? "text-muted-foreground" : undefined}>
-      {ROLE_LABELS[role]}
+      {translate(locale, ROLE_LABELS[role])}
     </Badge>
   );
 }
@@ -39,7 +40,7 @@ function Stat({ label, value }: { label: string; value: ReactNode }) {
   );
 }
 
-function AvatarStack({ names }: { names: string[] }) {
+function AvatarStack({ names, locale }: { names: string[]; locale: string }) {
   const { shown, extra } = avatarStack(names);
   return (
     <div className="flex items-center gap-2.5">
@@ -53,13 +54,14 @@ function AvatarStack({ names }: { names: string[] }) {
           </span>
         ))}
       </div>
-      <span className="text-[13px] text-muted-foreground">{plural(names.length, "member")}</span>
+      <span className="text-[13px] text-muted-foreground">{locale === "fr" ? `${names.length} membre${names.length > 1 ? "s" : ""}` : plural(names.length, "member")}</span>
     </div>
   );
 }
 
 /** One team: logo, name, public path, role, members and this week's numbers. */
-export function TeamCardView({ team }: { team: TeamCard }) {
+export function TeamCardView({ team, locale = "en" }: { team: TeamCard; locale?: string }) {
+  const t = (message: string) => translate(locale, message);
   return (
     <Card className="gap-4 p-5">
       <div className="flex items-center gap-3">
@@ -68,26 +70,26 @@ export function TeamCardView({ team }: { team: TeamCard }) {
           <h2 className="truncate text-base font-semibold">{team.name}</h2>
           <span className="truncate font-mono text-xs text-muted-foreground">/team/{team.slug}</span>
         </div>
-        <RolePill role={team.role} />
+        <RolePill role={team.role} locale={locale} />
       </div>
-      <AvatarStack names={team.memberNames} />
+      <AvatarStack names={team.memberNames} locale={locale} />
       <dl className="grid grid-cols-3 gap-2">
-        <Stat label="Event types" value={team.eventTypes} />
-        <Stat label="This week" value={team.weekBookings} />
+        <Stat label={t("Event types")} value={team.eventTypes} />
+        <Stat label={t("This week")} value={team.weekBookings} />
         <Stat
-          label="Webhooks"
-          value={team.webhooks ?? <span aria-label="Visible to admins">–</span>}
+          label={t("Webhooks")}
+          value={team.webhooks ?? <span aria-label={t("Visible to admins")}>–</span>}
         />
       </dl>
       <div className="mt-auto flex gap-2">
         <Button asChild variant="outline" className={`${SMALL_BUTTON_CLASS} flex-1 bg-card`}>
-          <Link href={`/teams/${team.id}`} aria-label={`Open team ${team.name}`}>
-            Open team
+          <Link href={`/teams/${team.id}`} aria-label={`${t("Open team")} ${team.name}`}>
+            {t("Open team")}
           </Link>
         </Button>
         <Button asChild variant="ghost" className={`${SMALL_BUTTON_CLASS} px-3 text-muted-foreground`}>
-          <Link href={`/teams/${team.id}/availability`} aria-label={`Availability for ${team.name}`}>
-            Availability
+          <Link href={`/teams/${team.id}/availability`} aria-label={locale === "fr" ? `Disponibilités de ${team.name}` : `Availability for ${team.name}`}>
+            {t("Availability")}
           </Link>
         </Button>
       </div>

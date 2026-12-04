@@ -6,6 +6,8 @@ import { getDb } from "@/db/client";
 import { assetUrl } from "@/features/instance/defaults";
 import { getInstanceSettings } from "@/features/instance/server/service";
 import { themeCss } from "@/features/instance/theme/css";
+import { LocaleProvider } from "@/lib/i18n/provider";
+import { requestLocale } from "@/lib/i18n/server";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -26,12 +28,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // CSP nonce generated per request in proxy.ts; the inline theme script must carry it.
-  const [requestHeaders, settings] = await Promise.all([headers(), getInstanceSettings(getDb())]);
+  const [requestHeaders, settings, locale] = await Promise.all([headers(), getInstanceSettings(getDb()), requestLocale()]);
   const nonce = requestHeaders.get("x-nonce") ?? undefined;
   const instanceTheme = themeCss(settings.theme, settings.radius);
   return (
     <html
-      lang="en"
+      lang={locale === "tr" ? "en" : locale}
       suppressHydrationWarning
       data-default-theme={settings.defaultTheme}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
@@ -44,7 +46,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         {instanceTheme && <style id="instance-theme" nonce={nonce} dangerouslySetInnerHTML={{ __html: instanceTheme }} />}
       </head>
       <body className="flex min-h-full flex-col font-sans">
-        <ThemeProvider>{children}</ThemeProvider>
+        <LocaleProvider locale={locale}><ThemeProvider>{children}</ThemeProvider></LocaleProvider>
       </body>
     </html>
   );

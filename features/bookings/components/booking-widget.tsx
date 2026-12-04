@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale, useTranslation } from "@/lib/i18n/provider";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -83,6 +85,8 @@ function parseInitialDate(value: string | undefined): LocalDate | null {
 }
 
 export function BookingWidget(props: BookingWidgetProps) {
+  const t = useTranslation();
+  const uiLocale = useLocale();
   const { form } = props;
   const [ready, setReady] = useState(false);
   const [nowMs, setNowMs] = useState(0);
@@ -114,7 +118,7 @@ export function BookingWidget(props: BookingWidgetProps) {
 
   // Browser-only defaults (BKG-003): detected zone, locale clock convention.
   useEffect(() => {
-    const lang = navigator.language || "en-US";
+    const lang = uiLocale === "fr" ? "fr-FR" : navigator.language || "en-US";
     const tz = props.lockTimeZone ?? (Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC");
     holdToken.current = `${crypto.randomUUID()}${crypto.randomUUID()}`;
     idempotencyKey.current = crypto.randomUUID();
@@ -141,7 +145,7 @@ export function BookingWidget(props: BookingWidgetProps) {
     /* eslint-enable react-hooks/set-state-in-effect */
     emitEmbed("ready", {});
     return watchDimensions();
-  }, [props.lockTimeZone, props.initialDate, props.initialMonth, props.initialSlot, hostWeekStart]);
+  }, [props.lockTimeZone, props.initialDate, props.initialMonth, props.initialSlot, hostWeekStart, uiLocale]);
 
   const prefs = useMemo(() => ({ locale, timeZone, hour12 }), [locale, timeZone, hour12]);
   const timeZones = useMemo(() => (ready ? Intl.supportedValuesOf("timeZone") : []), [ready]);
@@ -266,7 +270,7 @@ export function BookingWidget(props: BookingWidgetProps) {
         <div className="grid gap-0 @3xl/booker:grid-cols-[260px_1fr]">
           {details}
           <div className="p-4 @lg/booker:p-6" aria-busy="true">
-            <span className="sr-only">Loading availability…</span>
+            <span className="sr-only">{t("Loading availability…")}</span>
             <div className="flex max-w-md flex-col gap-3" aria-hidden>
               <Skeleton className="h-6 w-40" />
               <div className="grid grid-cols-7 gap-1">
@@ -343,7 +347,7 @@ export function BookingWidget(props: BookingWidgetProps) {
               )}
               {slotNotice !== null && (
                 <Alert className="mb-4">
-                  <AlertDescription>That time is no longer available — pick another time on {formatWeekdayDate(slotNotice, prefs)}.</AlertDescription>
+                  <AlertDescription>{t("That time is no longer available — pick another time on")} {formatWeekdayDate(slotNotice, prefs)}.</AlertDescription>
                 </Alert>
               )}
               {shown === "week" ? (

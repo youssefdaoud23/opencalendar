@@ -44,12 +44,17 @@ describe("profileSettingsSchema (ADM-005)", () => {
     expect(profileSettingsSchema.safeParse({ ...valid, timeZone: "Mars/Olympus" }).success).toBe(false);
   });
 
+  it("accepts French", () => {
+    expect(profileSettingsSchema.parse({ ...valid, locale: "fr" }).locale).toBe("fr");
+    expect(profileSettingsSchema.parse({ ...valid, locale: "ru" }).locale).toBe("ru");
+  });
+
   it("accepts UTC", () => {
     expect(profileSettingsSchema.safeParse({ ...valid, timeZone: "UTC" }).success).toBe(true);
   });
 
   it("rejects unsupported locale, week start, time format and theme", () => {
-    for (const patch of [{ locale: "fr" }, { weekStart: "3" }, { timeFormat: "13" }, { theme: "neon" }]) {
+    for (const patch of [{ locale: "de" }, { weekStart: "3" }, { timeFormat: "13" }, { theme: "neon" }]) {
       expect(profileSettingsSchema.safeParse({ ...valid, ...patch }).success).toBe(false);
     }
   });
