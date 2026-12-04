@@ -127,9 +127,9 @@ export function QuestionsEditor({ questions, onChange, errors }: Props) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {QUESTION_TYPES.map((t) => (
-                  <SelectItem key={t} value={t}>
-                    {t(QUESTION_LABELS[t])}
+                {QUESTION_TYPES.map((questionType) => (
+                  <SelectItem key={questionType} value={questionType}>
+                    {t(QUESTION_LABELS[questionType])}
                   </SelectItem>
                 ))}
               </SelectContent>
