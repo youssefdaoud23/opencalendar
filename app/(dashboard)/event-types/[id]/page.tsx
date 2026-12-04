@@ -1,3 +1,5 @@
+import { requestLocale } from "@/lib/i18n/server";
+import { translate } from "@/lib/i18n/messages";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -38,6 +40,8 @@ async function calendarProps(userId: string) {
 }
 
 export default async function EditEventTypePage({ params }: PageProps<"/event-types/[id]">) {
+  const locale = await requestLocale();
+  const t = (message: string, values?: Record<string, string | number>) => translate(locale, message, values);
   const { id } = await params;
   const user = await requireUser();
   const db = getDb();
@@ -72,7 +76,7 @@ export default async function EditEventTypePage({ params }: PageProps<"/event-ty
               <>
                 {embed && <EmbedButton target={embed} appUrl={appUrl} className={`${HEADER_BUTTON_CLASS} bg-card`} />}
                 <Button asChild variant="outline" className={`${HEADER_BUTTON_CLASS} bg-card`}>
-                  <a href={`${profileUrl}/${et.slug}`}>Open booking page ↗</a>
+                  <a href={`${profileUrl}/${et.slug}`}>{t("Open booking page ↗")}</a>
                 </Button>
               </>
             )

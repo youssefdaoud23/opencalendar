@@ -1,3 +1,5 @@
+import { requestLocale } from "@/lib/i18n/server";
+import { translate } from "@/lib/i18n/messages";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PAGE_CLASS, PageHeader } from "@/components/page-header";
@@ -39,6 +41,8 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
  * for team admins — for any host of their teams' event types (without the host's meeting titles).
  */
 export default async function TroubleshootPage({ searchParams }: PageProps<"/availability/troubleshoot">) {
+  const locale = await requestLocale();
+  const t = (message: string, values?: Record<string, string | number>) => translate(locale, message, values);
   const user = await requireUser();
   const params = await searchParams;
   const db = getDb();
@@ -77,16 +81,16 @@ export default async function TroubleshootPage({ searchParams }: PageProps<"/ava
         <Link href="/availability" className="flex min-h-11 items-center self-start text-[13px] font-medium text-muted-foreground hover:text-foreground md:min-h-0">
           ← Availability
         </Link>
-        <PageHeader title="Troubleshooter" description="See every possible start time of a day and why it can or can’t be booked." />
+        <PageHeader title={t("Troubleshooter")} description={t("See every possible start time of a day and why it can or can’t be booked.")} />
       </div>
       {!eventType ? (
-        <Card className="gap-0 px-5 py-[18px] text-muted-foreground">Create an event type first.</Card>
+        <Card className="gap-0 px-5 py-[18px] text-muted-foreground">{t("Create an event type first.")}</Card>
       ) : (
         <>
           <Card className="gap-0 px-5 py-4">
             <form className="flex flex-wrap items-end gap-3" action="/availability/troubleshoot">
               <div className="flex w-full flex-col gap-1.5 sm:w-auto">
-                <Label htmlFor="troubleshoot-event-type">Event type</Label>
+                <Label htmlFor="troubleshoot-event-type">{t("Event type")}</Label>
                 <Select name="eventType" defaultValue={eventType.id}>
                   <SelectTrigger id="troubleshoot-event-type" className="w-full data-[size=default]:h-11 sm:w-56 md:data-[size=default]:h-10">
                     <SelectValue />
@@ -107,7 +111,7 @@ export default async function TroubleshootPage({ searchParams }: PageProps<"/ava
               </div>
               {isTeam && (
                 <div className="flex w-full flex-col gap-1.5 sm:w-auto">
-                  <Label htmlFor="troubleshoot-host">Host</Label>
+                  <Label htmlFor="troubleshoot-host">{t("Host")}</Label>
                   {/* Keyed on the event type so its hosts' default is picked up after "Show". */}
                   <Select key={eventType.id} name="host" defaultValue={host.id}>
                     <SelectTrigger id="troubleshoot-host" className="w-full data-[size=default]:h-11 sm:w-44 md:data-[size=default]:h-10">
@@ -124,11 +128,11 @@ export default async function TroubleshootPage({ searchParams }: PageProps<"/ava
                 </div>
               )}
               <div className="flex w-full flex-col gap-1.5 sm:w-auto">
-                <Label htmlFor="troubleshoot-date">Date</Label>
+                <Label htmlFor="troubleshoot-date">{t("Date")}</Label>
                 <DatePicker id="troubleshoot-date" name="date" defaultValue={date} weekStartsOn={user.weekStart ?? 1} className="w-full sm:w-48 [&>button]:h-11 md:[&>button]:h-10" />
               </div>
               <Button type="submit" variant="outline" className="h-11 w-full rounded-md bg-card px-3.5 sm:w-auto md:h-10">
-                Show
+                {t("Show")}
               </Button>
             </form>
           </Card>
@@ -139,9 +143,9 @@ export default async function TroubleshootPage({ searchParams }: PageProps<"/ava
               </TableCaption>
               <TableHeader>
                 <TableRow className="border-t">
-                  <TableHead scope="col" className="px-4">Time</TableHead>
-                  <TableHead scope="col" className="px-4">Status</TableHead>
-                  <TableHead scope="col" className="px-4">Because of</TableHead>
+                  <TableHead scope="col" className="px-4">{t("Time")}</TableHead>
+                  <TableHead scope="col" className="px-4">{t("Status")}</TableHead>
+                  <TableHead scope="col" className="px-4">{t("Because of")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

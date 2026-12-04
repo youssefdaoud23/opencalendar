@@ -1,3 +1,5 @@
+import { requestLocale } from "@/lib/i18n/server";
+import { translate } from "@/lib/i18n/messages";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PAGE_CLASS, PageHeader } from "@/components/page-header";
@@ -24,6 +26,8 @@ async function calendarProps(userId: string) {
 }
 
 export default async function NewEventTypePage() {
+  const locale = await requestLocale();
+  const t = (message: string, values?: Record<string, string | number>) => translate(locale, message, values);
   const user = await requireUser();
   const db = getDb();
   await ensureDefaultSchedule(db, user.id, user.timeZone ?? "UTC");
@@ -34,7 +38,7 @@ export default async function NewEventTypePage() {
         <Link href="/event-types" className="w-fit text-sm text-muted-foreground underline-offset-4 hover:underline">
           ← Event types
         </Link>
-        <PageHeader title="New event type" description="A meeting people can book, like a 30-minute intro call." />
+        <PageHeader title={t("New event type")} description={t("A meeting people can book, like a 30-minute intro call.")} />
       </div>
       <Card className="max-w-3xl">
         <CardContent>

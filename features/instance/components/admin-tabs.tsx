@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/lib/i18n/provider";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
@@ -15,9 +17,10 @@ const TABS = [
 
 /** Section navigation for the instance admin area. */
 export function AdminTabs() {
+  const t = useTranslation();
   const pathname = usePathname();
   return (
-    <nav aria-label="Administration" className="-mx-1 flex gap-1 overflow-x-auto border-b border-border px-1">
+    <nav aria-label={t("Administration")} className="-mx-1 flex gap-1 overflow-x-auto border-b border-border px-1">
       {TABS.map((tab) => {
         const active = tab.href === "/admin" ? pathname === "/admin" : pathname.startsWith(tab.href);
         return (
@@ -30,7 +33,7 @@ export function AdminTabs() {
               active ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
             )}
           >
-            {tab.label}
+            {t(tab.label)}
           </Link>
         );
       })}

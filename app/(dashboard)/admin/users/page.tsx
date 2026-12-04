@@ -1,3 +1,5 @@
+import { requestLocale } from "@/lib/i18n/server";
+import { translate } from "@/lib/i18n/messages";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
@@ -14,7 +16,7 @@ import { requireAdmin } from "@/lib/auth/session";
 export const metadata: Metadata = { title: "Users" };
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
-const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
+
 
 function parseFilter(params: Record<string, string | string[] | undefined>): UserFilter {
   const role = one(params.role);
@@ -31,6 +33,9 @@ function parseFilter(params: Record<string, string | string[] | undefined>): Use
 const SELECT_CLASS = "h-10 rounded-md border border-input bg-background px-3 text-sm";
 
 export default async function UsersPage({ searchParams }: PageProps<"/admin/users">) {
+  const locale = await requestLocale();
+  const t = (message: string, values?: Record<string, string | number>) => translate(locale, message, values);
+  const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
   const admin = await requireAdmin();
   const filter = parseFilter(await searchParams);
   const { rows, total } = await listUsers(getDb(), filter);
@@ -43,34 +48,34 @@ export default async function UsersPage({ searchParams }: PageProps<"/admin/user
 
   return (
     <>
-      <PageHeader title="Users" description={`${total} ${total === 1 ? "account" : "accounts"} on this instance.`} />
+      <PageHeader title={t("Users")} description={locale === "fr" || locale === "ru" ? t("Accounts on this instance: {count}.", { count: total }) : `${total} ${total === 1 ? "account" : "accounts"} on this instance.`} />
       <form role="search" className="flex flex-wrap items-end gap-2">
-        <Input name="q" defaultValue={filter.query ?? ""} placeholder="Search name, email or username" aria-label="Search users" className="h-10 max-w-80 rounded-md" />
-        <select name="role" defaultValue={filter.role ?? ""} aria-label="Role" className={SELECT_CLASS}>
-          <option value="">All roles</option>
-          <option value="admin">Administrators</option>
-          <option value="user">Members</option>
+        <Input name="q" defaultValue={filter.query ?? ""} placeholder={t("Search name, email or username")} aria-label={t("Search users")} className="h-10 max-w-80 rounded-md" />
+        <select name="role" defaultValue={filter.role ?? ""} aria-label={t("Role")} className={SELECT_CLASS}>
+          <option value="">{t("All roles")}</option>
+          <option value="admin">{t("Administrators")}</option>
+          <option value="user">{t("Members")}</option>
         </select>
-        <select name="status" defaultValue={filter.status ?? ""} aria-label="Status" className={SELECT_CLASS}>
-          <option value="">Any status</option>
-          <option value="active">Active</option>
-          <option value="disabled">Disabled</option>
+        <select name="status" defaultValue={filter.status ?? ""} aria-label={t("Status")} className={SELECT_CLASS}>
+          <option value="">{t("Any status")}</option>
+          <option value="active">{t("Active")}</option>
+          <option value="disabled">{t("Disabled")}</option>
         </select>
         <Button type="submit" variant="outline" className="h-10 rounded-md">
-          Filter
+          {t("Filter")}
         </Button>
       </form>
       <div className={settingsCardClass}>
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="pl-4">Account</TableHead>
-              <TableHead>Role</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="hidden md:table-cell">Joined</TableHead>
-              <TableHead className="hidden md:table-cell">Last active</TableHead>
+              <TableHead className="pl-4">{t("Account")}</TableHead>
+              <TableHead>{t("Role")}</TableHead>
+              <TableHead>{t("Status")}</TableHead>
+              <TableHead className="hidden md:table-cell">{t("Joined")}</TableHead>
+              <TableHead className="hidden md:table-cell">{t("Last active")}</TableHead>
               <TableHead className="pr-4 text-right">
-                <span className="sr-only">Actions</span>
+                <span className="sr-only">{t("Actions")}</span>
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -78,7 +83,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/admin/user
             {rows.length === 0 && (
               <TableRow>
                 <TableCell colSpan={6} className="py-8 text-center text-muted-foreground">
-                  No accounts match.
+                  {t("No accounts match.")}
                 </TableCell>
               </TableRow>
             )}
@@ -90,14 +95,14 @@ export default async function UsersPage({ searchParams }: PageProps<"/admin/user
                     <span className="truncate text-xs text-muted-foreground">{row.email}</span>
                   </div>
                 </TableCell>
-                <TableCell>{row.role === "admin" ? <Badge>Administrator</Badge> : <span className="text-sm text-muted-foreground">Member</span>}</TableCell>
+                <TableCell>{row.role === "admin" ? <Badge>{t("Administrator")}</Badge> : <span className="text-sm text-muted-foreground">{t("Member")}</span>}</TableCell>
                 <TableCell>
                   {row.disabledAt ? (
-                    <Badge variant="destructive">Disabled</Badge>
+                    <Badge variant="destructive">{t("Disabled")}</Badge>
                   ) : row.emailVerified ? (
-                    <span className="text-sm">Active</span>
+                    <span className="text-sm">{t("Active")}</span>
                   ) : (
-                    <span className="text-sm text-muted-foreground">Unverified</span>
+                    <span className="text-sm text-muted-foreground">{t("Unverified")}</span>
                   )}
                 </TableCell>
                 <TableCell className="hidden text-sm md:table-cell">{dateFormat.format(row.createdAt)}</TableCell>
@@ -114,10 +119,10 @@ export default async function UsersPage({ searchParams }: PageProps<"/admin/user
         </Table>
       </div>
       {pages > 1 && (
-        <nav aria-label="Pages" className="flex items-center justify-end gap-2 text-sm">
+        <nav aria-label={t("Pages")} className="flex items-center justify-end gap-2 text-sm">
           {page > 1 && (
             <Button asChild variant="outline" className="h-9">
-              <Link href={pageHref(page - 1)}>Previous</Link>
+              <Link href={pageHref(page - 1)}>{t("Previous")}</Link>
             </Button>
           )}
           <span className="text-muted-foreground">
@@ -125,7 +130,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/admin/user
           </span>
           {page < pages && (
             <Button asChild variant="outline" className="h-9">
-              <Link href={pageHref(page + 1)}>Next</Link>
+              <Link href={pageHref(page + 1)}>{t("Next")}</Link>
             </Button>
           )}
         </nav>

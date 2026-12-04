@@ -1,3 +1,5 @@
+import { requestLocale } from "@/lib/i18n/server";
+import { translate } from "@/lib/i18n/messages";
 import { Plus, Star } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -25,6 +27,8 @@ export const metadata: Metadata = { title: "Edit schedule" };
 const headerButton = cn(HEADER_BUTTON_CLASS, "h-11 bg-card md:h-10");
 
 export default async function ScheduleEditPage({ params }: PageProps<"/availability/[id]">) {
+  const locale = await requestLocale();
+  const t = (message: string, values?: Record<string, string | number>) => translate(locale, message, values);
   const { id } = await params;
   const user = await requireUser();
   const weekStart = user.weekStart ?? 1;
@@ -36,8 +40,8 @@ export default async function ScheduleEditPage({ params }: PageProps<"/availabil
   return (
     <div className={PAGE_CLASS}>
       <PageHeader
-        title="Availability"
-        description="When people can book you. Event types use your default schedule unless you pick another."
+        title={t("Availability")}
+        description={t("When people can book you. Event types use your default schedule unless you pick another.")}
         actions={
           <>
             {!schedule.isDefault && (
@@ -46,7 +50,7 @@ export default async function ScheduleEditPage({ params }: PageProps<"/availabil
                 <form action={setDefaultScheduleAction.bind(null, id)}>
                   <Button type="submit" variant="outline" className={headerButton}>
                     <Star aria-hidden />
-                    Set as default
+                    {t("Set as default")}
                   </Button>
                 </form>
               </>
@@ -54,7 +58,7 @@ export default async function ScheduleEditPage({ params }: PageProps<"/availabil
             <form action={createScheduleAction}>
               <Button type="submit" variant="outline" className={headerButton}>
                 <Plus aria-hidden />
-                New schedule
+                {t("New schedule")}
               </Button>
             </form>
           </>

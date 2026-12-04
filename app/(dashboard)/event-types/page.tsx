@@ -1,3 +1,5 @@
+import { requestLocale } from "@/lib/i18n/server";
+import { translate } from "@/lib/i18n/messages";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Plus } from "lucide-react";
@@ -50,6 +52,8 @@ function toRow(
 }
 
 export default async function EventTypesPage({ searchParams }: PageProps<"/event-types">) {
+  const locale = await requestLocale();
+  const t = (message: string, values?: Record<string, string | number>) => translate(locale, message, values);
   const user = await requireUser();
   const { error } = await searchParams;
   const db = getDb();
@@ -72,19 +76,19 @@ export default async function EventTypesPage({ searchParams }: PageProps<"/event
   return (
     <div className={PAGE_CLASS}>
       <PageHeader
-        title="Event types"
-        description="Meetings people can book from your page."
+        title={t("Event types")}
+        description={t("Meetings people can book from your page.")}
         actions={
           <>
             {pageUrl && (
               <CopyButton value={pageUrl} variant="outline" className={`${HEADER_BUTTON_CLASS} bg-card`}>
-                Copy page link
+                {t("Copy page link")}
               </CopyButton>
             )}
             <Button asChild className={HEADER_BUTTON_CLASS}>
               <Link href="/event-types/new">
                 <Plus aria-hidden />
-                New event type
+                {t("New event type")}
               </Link>
             </Button>
           </>
@@ -97,7 +101,7 @@ export default async function EventTypesPage({ searchParams }: PageProps<"/event
       )}
       {!user.emailVerified && (
         <Alert variant="destructive">
-          <AlertDescription>Verify your email address to publish your booking page.</AlertDescription>
+          <AlertDescription>{t("Verify your email address to publish your booking page.")}</AlertDescription>
         </Alert>
       )}
       <BookingPageStrip
@@ -112,10 +116,10 @@ export default async function EventTypesPage({ searchParams }: PageProps<"/event
       {rows.length === 0 ? (
         <Card className="items-start gap-3 px-5 py-6">
           <p className="text-sm text-muted-foreground">
-            No event types yet. Create your first one to start taking bookings.
+            {t("No event types yet. Create your first one to start taking bookings.")}
           </p>
           <Button asChild variant="outline" className="h-10 rounded-md bg-transparent px-3.5 text-sm">
-            <Link href="/event-types/new">Create an event type</Link>
+            <Link href="/event-types/new">{t("Create an event type")}</Link>
           </Button>
         </Card>
       ) : (

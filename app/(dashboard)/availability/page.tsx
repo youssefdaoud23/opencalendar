@@ -1,3 +1,5 @@
+import { requestLocale } from "@/lib/i18n/server";
+import { translate } from "@/lib/i18n/messages";
 import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -18,7 +20,9 @@ export const metadata: Metadata = { title: "Availability" };
 
 const cardButton = "h-11 rounded-md px-3.5 text-sm md:h-9";
 
-function ScheduleSummaryCard({ schedule, weekStart }: { schedule: ScheduleCard; weekStart: number }) {
+async function ScheduleSummaryCard({ schedule, weekStart }: { schedule: ScheduleCard; weekStart: number }) {
+  const locale = await requestLocale();
+  const t = (message: string, values?: Record<string, string | number>) => translate(locale, message, values);
   const headingId = `schedule-${schedule.id}`;
   return (
     <Card role="region" aria-labelledby={headingId} className="gap-4 px-5 py-[18px]">
@@ -37,13 +41,13 @@ function ScheduleSummaryCard({ schedule, weekStart }: { schedule: ScheduleCard; 
         {!schedule.isDefault && (
           <form action={setDefaultScheduleAction.bind(null, schedule.id)}>
             <Button type="submit" variant="ghost" className={cardButton}>
-              Set as default
+              {t("Set as default")}
             </Button>
           </form>
         )}
         <Button asChild variant="outline" className={cn(cardButton, "bg-card")}>
           <Link href={`/availability/${schedule.id}`}>
-            Edit<span className="sr-only"> {schedule.name}</span>
+            {t("Edit")}<span className="sr-only"> {schedule.name}</span>
           </Link>
         </Button>
       </div>
@@ -52,6 +56,8 @@ function ScheduleSummaryCard({ schedule, weekStart }: { schedule: ScheduleCard; 
 }
 
 export default async function AvailabilityPage() {
+  const locale = await requestLocale();
+  const t = (message: string, values?: Record<string, string | number>) => translate(locale, message, values);
   const user = await requireUser();
   const db = getDb();
   const weekStart = user.weekStart ?? 1;
@@ -61,13 +67,13 @@ export default async function AvailabilityPage() {
   return (
     <div className={PAGE_CLASS}>
       <PageHeader
-        title="Availability"
-        description="When people can book you. Event types use your default schedule unless you pick another."
+        title={t("Availability")}
+        description={t("When people can book you. Event types use your default schedule unless you pick another.")}
         actions={
           <form action={createScheduleAction}>
             <Button type="submit" variant="outline" className={cn(HEADER_BUTTON_CLASS, "h-11 bg-card md:h-10")}>
               <Plus aria-hidden />
-              New schedule
+              {t("New schedule")}
             </Button>
           </form>
         }

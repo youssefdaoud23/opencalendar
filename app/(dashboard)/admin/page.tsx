@@ -1,3 +1,5 @@
+import { requestLocale } from "@/lib/i18n/server";
+import { translate } from "@/lib/i18n/messages";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
@@ -23,12 +25,14 @@ function Stat({ label, value, href }: { label: string; value: string | number; h
 }
 
 export default async function AdminOverviewPage() {
+  const locale = await requestLocale();
+  const t = (message: string, values?: Record<string, string | number>) => translate(locale, message, values);
   const db = getDb();
   const env = getEnv();
   const [counts, settings, mode] = await Promise.all([userCounts(db), loadInstanceSettings(db), effectiveSignupMode(db, env)]);
   return (
     <>
-      <PageHeader title="Administration" description={`Instance settings for ${settings.appName}.`} />
+      <PageHeader title={t("Administration")} description={t("Instance settings for {app}.", { app: settings.appName })} />
       {settings.hideSourceLink && env.SOURCE_URL === UPSTREAM_SOURCE_URL && (
         <Alert>
           <AlertDescription>
@@ -38,10 +42,10 @@ export default async function AdminOverviewPage() {
         </Alert>
       )}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Accounts" value={counts.total} href="/admin/users" />
-        <Stat label="Active administrators" value={counts.admins} href="/admin/users?role=admin&status=active" />
-        <Stat label="Disabled accounts" value={counts.disabled} href="/admin/users?status=disabled" />
-        <Stat label="Sign-ups" value={MODE_LABELS[mode]} href="/admin/platform" />
+        <Stat label={t("Accounts")} value={counts.total} href="/admin/users" />
+        <Stat label={t("Active administrators")} value={counts.admins} href="/admin/users?role=admin&status=active" />
+        <Stat label={t("Disabled accounts")} value={counts.disabled} href="/admin/users?status=disabled" />
+        <Stat label={t("Sign-ups")} value={t(MODE_LABELS[mode])} href="/admin/platform" />
       </div>
     </>
   );

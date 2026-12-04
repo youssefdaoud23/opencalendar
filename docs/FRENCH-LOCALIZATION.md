@@ -42,6 +42,10 @@
 
 - Translated core event editor fields, advanced booking rules, event list/actions, booking-question controls, single-use links, and weekly schedule/override controls. Machine identifiers and user-entered content remain unchanged. Some dynamic and provider-specific labels still require audit.
 
+## Phase 9 — event, availability and admin pages
+
+- Localized event type and availability page headings/actions, scheduling diagnostics headings, admin overview/users and tabs. Remaining deep admin settings, routing builder, notification workflows and residual validation messages require a further pass.
+
 ## Remaining work
 
 - Complete all dashboard, availability, administration, integration, event editing and public booking screens (including layout selector, errors, confirmations and reschedules).
