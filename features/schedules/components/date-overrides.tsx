@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/lib/i18n/provider";
+
 import { Plus, X } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -14,6 +16,7 @@ import { ICON_BUTTON_CLASS, RangeRow } from "./range-row";
 type Override = ScheduleForm["overrides"][number];
 
 function OverrideRow({ override, onChange }: { override: Override; onChange: (ranges: Range[] | null) => void }) {
+  const t = useTranslation();
   const { date, ranges } = override;
   const day = overrideDay(date);
   const offId = `override-off-${date}`;
@@ -34,7 +37,7 @@ function OverrideRow({ override, onChange }: { override: Override; onChange: (ra
               onCheckedChange={(v) => onChange(v === true ? [] : [{ start: "09:00", end: "17:00" }])}
             />
             <Label htmlFor={offId} className="text-xs font-normal text-muted-foreground">
-              Unavailable all day
+              {t("Unavailable all day")}
             </Label>
           </div>
         </div>
@@ -42,7 +45,7 @@ function OverrideRow({ override, onChange }: { override: Override; onChange: (ra
           type="button"
           variant="ghost"
           size="icon"
-          aria-label={`Remove override for ${day.label}`}
+          aria-label={t("Remove override for {date}", { date: day.label })}
           onClick={() => onChange(null)}
           className={ICON_BUTTON_CLASS}
         >
@@ -55,7 +58,7 @@ function OverrideRow({ override, onChange }: { override: Override; onChange: (ra
             <RangeRow
               key={i}
               range={range}
-              label={`${date} range ${i + 1}`}
+              label={t("{name} range {index}", { name: date, index: i + 1 })}
               onChange={(r) => onChange(ranges.map((x, j) => (j === i ? r : x)))}
               onRemove={() => onChange(ranges.filter((_, j) => j !== i))}
             />
@@ -68,7 +71,7 @@ function OverrideRow({ override, onChange }: { override: Override; onChange: (ra
               onClick={() => onChange([...ranges, next])}
             >
               <Plus aria-hidden />
-              Add hours
+              {t("Add hours")}
             </Button>
           )}
         </div>
@@ -90,6 +93,7 @@ export function DateOverrides({
   weekStart: number;
   onOverrideChange: (date: string, ranges: Range[] | null) => void;
 }) {
+  const t = useTranslation();
   const [newDate, setNewDate] = useState("");
   const upcoming = upcomingOverrides(overrides, today);
   const taken = overrides.some((o) => o.date === newDate);
@@ -98,13 +102,13 @@ export function DateOverrides({
     <Card role="region" aria-labelledby="date-overrides" className="gap-0 py-0">
       <div className="flex items-center justify-between gap-3 px-5 pt-[18px] pb-2.5">
         <h2 id="date-overrides" className="text-base font-semibold">
-          Date overrides
+          {t("Date overrides")}
         </h2>
-        <span className="text-xs text-muted-foreground">{upcoming > 0 ? `${upcoming} upcoming` : "None upcoming"}</span>
+        <span className="text-xs text-muted-foreground">{upcoming > 0 ? t("Upcoming: {count}", { count: upcoming }) : t("None upcoming")}</span>
       </div>
       {overrides.length === 0 ? (
         <p className="px-5 py-2.5 text-[13px] text-muted-foreground">
-          Change your hours for specific dates, or mark a date as unavailable.
+          {t("Change your hours for specific dates, or mark a date as unavailable.")}
         </p>
       ) : (
         <ul className="flex flex-col">
@@ -117,8 +121,8 @@ export function DateOverrides({
         <div className="flex gap-2">
           <DatePicker
             id="newOverride"
-            aria-label="Add an override for"
-            placeholder="Add an override"
+            aria-label={t("Add an override for")}
+            placeholder={t("Add an override")}
             value={newDate}
             onValueChange={setNewDate}
             weekStartsOn={weekStart}
@@ -134,7 +138,7 @@ export function DateOverrides({
                 setNewDate("");
               }}
             >
-              Add override
+              {t("Add override")}
             </Button>
           )}
         </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/lib/i18n/provider";
+
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { FormField } from "@/components/form-field";
@@ -30,6 +32,7 @@ const keyFrom = (label: string, taken: Set<string>) => {
 
 /** Booking questions builder (EVT-009). Name and email are always asked and not listed here. */
 export function QuestionsEditor({ questions, onChange, errors }: Props) {
+  const t = useTranslation();
   const [newType, setNewType] = useState<QuestionType>("short_text");
   const update = (i: number, patch: Partial<Question>) => onChange(questions.map((q, j) => (j === i ? { ...q, ...patch } : q)));
   const move = (i: number, delta: number) => {
@@ -42,7 +45,7 @@ export function QuestionsEditor({ questions, onChange, errors }: Props) {
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="font-medium">Booking questions</h2>
+      <h2 className="font-medium">{t("Booking questions")}</h2>
       <p className="text-sm text-muted-foreground">
         Name and email are always asked. Answers can be prefilled with URL parameters named after the identifier (e.g. <code>?company=ACME</code>).
       </p>
@@ -55,7 +58,7 @@ export function QuestionsEditor({ questions, onChange, errors }: Props) {
         {questions.map((q, i) => (
           <li key={i} className="flex flex-col gap-3 rounded-md border border-border p-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-medium">{QUESTION_LABELS[q.type]}</span>
+              <span className="text-sm font-medium">{t(QUESTION_LABELS[q.type])}</span>
               <div className="flex gap-1">
                 <Button type="button" variant="ghost" size="icon" aria-label={`Move "${q.label || "question"}" up`} disabled={i === 0} onClick={() => move(i, -1)}>
                   <ArrowUp className="size-4" aria-hidden />
@@ -69,15 +72,15 @@ export function QuestionsEditor({ questions, onChange, errors }: Props) {
               </div>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
-              <FormField label="Question" htmlFor={`q-label-${i}`} error={errors[`questions.${i}.label`]}>
+              <FormField label={t("Question")} htmlFor={`q-label-${i}`} error={errors[`questions.${i}.label`]}>
                 <Input id={`q-label-${i}`} value={q.label} maxLength={200} onChange={(e) => update(i, { label: e.target.value })} />
               </FormField>
-              <FormField label="Identifier" htmlFor={`q-key-${i}`} error={errors[`questions.${i}.key`]} hint="Used for URL prefill and webhooks.">
+              <FormField label={t("Identifier")} htmlFor={`q-key-${i}`} error={errors[`questions.${i}.key`]} hint={t("Used for URL prefill and webhooks.")}>
                 <Input id={`q-key-${i}`} value={q.key} maxLength={40} onChange={(e) => update(i, { key: e.target.value.toLowerCase() })} />
               </FormField>
               {QUESTION_HAS_OPTIONS.has(q.type) ? (
                 <div className="sm:col-span-2">
-                  <FormField label="Options (one per line)" htmlFor={`q-options-${i}`} error={errors[`questions.${i}.options`]}>
+                  <FormField label={t("Options (one per line)")} htmlFor={`q-options-${i}`} error={errors[`questions.${i}.options`]}>
                     <Textarea
                       id={`q-options-${i}`}
                       className="min-h-20"
@@ -88,7 +91,7 @@ export function QuestionsEditor({ questions, onChange, errors }: Props) {
                 </div>
               ) : (
                 q.type !== "boolean" && (
-                  <FormField label="Placeholder (optional)" htmlFor={`q-placeholder-${i}`}>
+                  <FormField label={t("Placeholder (optional)")} htmlFor={`q-placeholder-${i}`}>
                     <Input id={`q-placeholder-${i}`} value={q.placeholder ?? ""} maxLength={200} onChange={(e) => update(i, { placeholder: e.target.value || null })} />
                   </FormField>
                 )
@@ -98,7 +101,7 @@ export function QuestionsEditor({ questions, onChange, errors }: Props) {
               <Field orientation="horizontal" className="w-auto" data-disabled={q.hidden || undefined}>
                 <Checkbox id={`q-required-${i}`} checked={q.required} disabled={q.hidden} onCheckedChange={(v) => update(i, { required: v === true })} />
                 <FieldLabel htmlFor={`q-required-${i}`} className="font-normal">
-                  Required
+                  {t("Required")}
                 </FieldLabel>
               </Field>
               <Field orientation="horizontal" className="w-auto">
@@ -118,7 +121,7 @@ export function QuestionsEditor({ questions, onChange, errors }: Props) {
       </ol>
       {questions.length < 30 && (
         <div className="flex items-end gap-2">
-          <FormField label="Add a question" htmlFor="newQuestionType">
+          <FormField label={t("Add a question")} htmlFor="newQuestionType">
             <Select value={newType} onValueChange={(value) => setNewType(value as QuestionType)}>
               <SelectTrigger id="newQuestionType" className="w-64">
                 <SelectValue />
@@ -126,7 +129,7 @@ export function QuestionsEditor({ questions, onChange, errors }: Props) {
               <SelectContent>
                 {QUESTION_TYPES.map((t) => (
                   <SelectItem key={t} value={t}>
-                    {QUESTION_LABELS[t]}
+                    {t(QUESTION_LABELS[t])}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -140,7 +143,7 @@ export function QuestionsEditor({ questions, onChange, errors }: Props) {
               onChange([...questions, { key: keyFrom(QUESTION_LABELS[newType], taken), type: newType, label: "", placeholder: null, required: false, hidden: false, options: [] }]);
             }}
           >
-            Add question
+            {t("Add question")}
           </Button>
         </div>
       )}

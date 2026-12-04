@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/lib/i18n/provider";
+
 import { FormField } from "@/components/form-field";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Combobox, timeZoneOptions } from "@/components/ui/combobox";
@@ -76,13 +78,14 @@ function LimitsFields({
   value: Limits;
   onChange: (v: Limits) => void;
 }) {
+  const t = useTranslation();
   return (
     <FieldSet className="grid gap-3 sm:grid-cols-4">
       <FieldLegend variant="label" className="sm:col-span-4">
-        {legend}
+        {t(legend)}
       </FieldLegend>
       {PERIODS.map(([period, label]) => (
-        <FormField key={period} label={`${unit} ${label}`} htmlFor={`${idPrefix}-${period}`}>
+        <FormField key={period} label={`${t(unit)} ${t(label)}`} htmlFor={`${idPrefix}-${period}`}>
           <Input
             id={`${idPrefix}-${period}`}
             type="number"
@@ -104,23 +107,24 @@ function LimitsFields({
  * (EVT-010), single-use links only (EVT-015), redirect (EVT-016) and booking policies (EVT-017).
  */
 export function AdvancedSettings({ form, set, errors, timeZones, team }: Props & { team?: boolean }) {
+  const t = useTranslation();
   return (
     <section className="flex flex-col gap-5">
-      <h2 className="font-medium">Advanced</h2>
+      <h2 className="font-medium">{t("Advanced")}</h2>
 
       <div className="flex flex-col gap-2">
         <Check
           id="requiresConfirmation"
-          label="Requires confirmation"
-          hint="New bookings wait until you accept them."
+          label={t("Requires confirmation")}
+          hint={t("New bookings wait until you accept them.")}
           checked={Boolean(form.requiresConfirmation)}
           onChange={(v) => set({ requiresConfirmation: v })}
         />
         {form.requiresConfirmation && (
           <FormField
-            label="Only when the booking starts within (hours)"
+            label={t("Only when the booking starts within (hours)")}
             htmlFor="confirmationThreshold"
-            hint="Leave empty to always require confirmation."
+            hint={t("Leave empty to always require confirmation.")}
             error={errors.confirmationThresholdMinutes}
           >
             <Input
@@ -143,9 +147,9 @@ export function AdvancedSettings({ form, set, errors, timeZones, team }: Props &
         <>
           <div className="grid gap-3 sm:grid-cols-2">
             <FormField
-              label="Seats per time slot"
+              label={t("Seats per time slot")}
               htmlFor="seatsPerSlot"
-              hint="For group events: several people book the same time. Leave empty for 1:1."
+              hint={t("For group events: several people book the same time. Leave empty for 1:1.")}
               error={errors.seatsPerSlot}
             >
               <Input
@@ -161,7 +165,7 @@ export function AdvancedSettings({ form, set, errors, timeZones, team }: Props &
               <div className="flex items-end pb-2">
                 <Check
                   id="seatsShowAttendees"
-                  label="Attendees can see each other"
+                  label={t("Attendees can see each other")}
                   checked={Boolean(form.seatsShowAttendees)}
                   onChange={(v) => set({ seatsShowAttendees: v })}
                 />
@@ -170,7 +174,7 @@ export function AdvancedSettings({ form, set, errors, timeZones, team }: Props &
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <FormField label="Recurring bookings" htmlFor="recurringFrequency" error={errors.recurringFrequency}>
+            <FormField label={t("Recurring bookings")} htmlFor="recurringFrequency" error={errors.recurringFrequency}>
               <Select
                 value={form.recurringFrequency ?? OFF}
                 onValueChange={(value) => {
@@ -182,14 +186,14 @@ export function AdvancedSettings({ form, set, errors, timeZones, team }: Props &
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={OFF}>Off</SelectItem>
-                  <SelectItem value="weekly">Invitees can book weekly repeats</SelectItem>
-                  <SelectItem value="monthly">Invitees can book monthly repeats</SelectItem>
+                  <SelectItem value={OFF}>{t("Off")}</SelectItem>
+                  <SelectItem value="weekly">{t("Invitees can book weekly repeats")}</SelectItem>
+                  <SelectItem value="monthly">{t("Invitees can book monthly repeats")}</SelectItem>
                 </SelectContent>
               </Select>
             </FormField>
             {form.recurringFrequency && (
-              <FormField label="Maximum occurrences" htmlFor="recurringMaxCount" error={errors.recurringMaxCount}>
+              <FormField label={t("Maximum occurrences")} htmlFor="recurringMaxCount" error={errors.recurringMaxCount}>
                 <Input
                   id="recurringMaxCount"
                   type="number"
@@ -207,7 +211,7 @@ export function AdvancedSettings({ form, set, errors, timeZones, team }: Props &
       <LimitsFields
         idPrefix="limit-bookings"
         legend="Limit booking frequency"
-        unit="Bookings"
+        unit={t("Bookings")}
         value={form.bookingLimits ?? {}}
         onChange={(v) => set({ bookingLimits: v })}
       />
@@ -220,22 +224,22 @@ export function AdvancedSettings({ form, set, errors, timeZones, team }: Props &
       />
 
       <div className="flex flex-col gap-3">
-        <h3 className="text-sm font-medium">Booking policies</h3>
+        <h3 className="text-sm font-medium">{t("Booking policies")}</h3>
         <Check
           id="disableCancelling"
-          label="Invitees can't cancel online"
+          label={t("Invitees can't cancel online")}
           checked={Boolean(form.disableCancelling)}
           onChange={(v) => set({ disableCancelling: v })}
         />
         <Check
           id="disableRescheduling"
-          label="Invitees can't reschedule online"
+          label={t("Invitees can't reschedule online")}
           checked={Boolean(form.disableRescheduling)}
           onChange={(v) => set({ disableRescheduling: v })}
         />
         <div className="grid gap-3 sm:grid-cols-2">
           <FormField
-            label="No self-service changes within (hours of the start)"
+            label={t("No self-service changes within (hours of the start)")}
             htmlFor="cancelCutoff"
             error={errors.cancelCutoffMinutes}
           >
@@ -250,14 +254,14 @@ export function AdvancedSettings({ form, set, errors, timeZones, team }: Props &
             />
           </FormField>
           <FormField
-            label="Always show times in"
+            label={t("Always show times in")}
             htmlFor="lockTimeZone"
-            hint="Leave empty to use the invitee's time zone."
+            hint={t("Leave empty to use the invitee's time zone.")}
             error={errors.lockTimeZone}
           >
             <Combobox
               id="lockTimeZone"
-              options={[{ value: "", label: "The invitee's time zone" }, ...timeZoneOptions(timeZones)]}
+              options={[{ value: "", label: t("The invitee's time zone") }, ...timeZoneOptions(timeZones)]}
               value={form.lockTimeZone ?? ""}
               onValueChange={(value) => set({ lockTimeZone: value || null })}
               searchPlaceholder="Search time zones…"
@@ -266,7 +270,7 @@ export function AdvancedSettings({ form, set, errors, timeZones, team }: Props &
           </FormField>
         </div>
         <FormField
-          label="Event name in calendars"
+          label={t("Event name in calendars")}
           htmlFor="eventNameTemplate"
           hint={`Variables: ${EVENT_NAME_VARIABLES.join(" ")}. Leave empty for "{event} between {host} and {attendee}".`}
           error={errors.eventNameTemplate}
@@ -282,9 +286,9 @@ export function AdvancedSettings({ form, set, errors, timeZones, team }: Props &
 
       <div className="flex flex-col gap-3">
         <FormField
-          label="After booking, redirect to"
+          label={t("After booking, redirect to")}
           htmlFor="redirectUrl"
-          hint="An https:// page of yours instead of the confirmation page."
+          hint={t("An https:// page of yours instead of the confirmation page.")}
           error={errors.redirectUrl}
         >
           <Input
@@ -297,8 +301,8 @@ export function AdvancedSettings({ form, set, errors, timeZones, team }: Props &
         {form.redirectUrl && (
           <Check
             id="redirectForwardParams"
-            label="Add booking details to the redirect URL"
-            hint="uid, title, start, end, status, type, name and email as query parameters."
+            label={t("Add booking details to the redirect URL")}
+            hint={t("uid, title, start, end, status, type, name and email as query parameters.")}
             checked={Boolean(form.redirectForwardParams)}
             onChange={(v) => set({ redirectForwardParams: v })}
           />
@@ -308,8 +312,8 @@ export function AdvancedSettings({ form, set, errors, timeZones, team }: Props &
       {!team && (
         <Check
           id="linkOnly"
-          label="Only bookable with a single-use link"
-          hint="Create links below after saving. Each link books once."
+          label={t("Only bookable with a single-use link")}
+          hint={t("Create links below after saving. Each link books once.")}
           checked={Boolean(form.linkOnly)}
           onChange={(v) => set({ linkOnly: v })}
         />

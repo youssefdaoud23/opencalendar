@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/lib/i18n/provider";
+
 import { useActionState, useTransition } from "react";
 import { FormField } from "@/components/form-field";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -16,15 +18,16 @@ const STATUS_LABEL = { active: "Unused", used: "Used", expired: "Expired" } as c
 
 /** Single-use links for this event type (EVT-015). */
 export function PrivateLinksPanel({ eventTypeId, links, linkOnly }: { eventTypeId: string; links: PrivateLinkItem[]; linkOnly: boolean }) {
+  const t = useTranslation();
   const [state, action, pending] = useActionState<ActionState, FormData>(createPrivateLinkAction.bind(null, eventTypeId), idle);
   const [deleting, startDelete] = useTransition();
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="font-medium">Single-use links</h2>
+      <h2 className="font-medium">{t("Single-use links")}</h2>
       <p className="text-sm text-muted-foreground">
-        Each link can book this event once.{" "}
-        {linkOnly ? "This event type can only be booked with such a link." : "Turn on “Only bookable with a single-use link” above to require one."}
+        {t("Each link can book this event once.")}{" "}
+        {t(linkOnly ? "This event type can only be booked with such a link." : "Turn on “Only bookable with a single-use link” above to require one.")}
       </p>
       {links.length > 0 && (
         <ul className="flex flex-col gap-2">
@@ -32,16 +35,16 @@ export function PrivateLinksPanel({ eventTypeId, links, linkOnly }: { eventTypeI
             <li key={l.id} className="flex flex-wrap items-center gap-2 rounded-md border border-border p-2 text-sm">
               <code className="min-w-0 flex-1 break-all text-xs">{l.url}</code>
               <span className="flex items-center gap-1.5 text-muted-foreground">
-                <Badge variant={l.status === "active" ? "secondary" : "outline"}>{STATUS_LABEL[l.status]}</Badge>
-                {l.expires && l.status === "active" ? `expires ${l.expires}` : ""}
+                <Badge variant={l.status === "active" ? "secondary" : "outline"}>{t(STATUS_LABEL[l.status])}</Badge>
+                {l.expires && l.status === "active" ? t("expires {date}", { date: l.expires }) : ""}
               </span>
               {l.status === "active" && (
                 <Button type="button" variant="outline" size="sm" onClick={() => void navigator.clipboard.writeText(l.url)}>
-                  Copy
+                  {t("Copy")}
                 </Button>
               )}
               <Button type="button" variant="ghost" size="sm" disabled={deleting} onClick={() => startDelete(() => deletePrivateLinkAction(eventTypeId, l.id))}>
-                Delete
+                {t("Delete")}
               </Button>
             </li>
           ))}

@@ -38,6 +38,10 @@
 - Localized public booking confirmation/manage page, verification screen, Russian date/clock formatting, dashboard onboarding, overview cards and booking list headings. Dynamic names and links remain unchanged. Shared placeholder interpolation introduced. French and Russian catalogs extended.
 - Remaining: deep event editor, availability editor, administration, routing forms, booking row/detail actions, provider reconnect notifications, custom workflow controls and final UI audit. No claim of complete French coverage yet.
 
+## Phase 8 — event and schedule editors
+
+- Translated core event editor fields, advanced booking rules, event list/actions, booking-question controls, single-use links, and weekly schedule/override controls. Machine identifiers and user-entered content remain unchanged. Some dynamic and provider-specific labels still require audit.
+
 ## Remaining work
 
 - Complete all dashboard, availability, administration, integration, event editing and public booking screens (including layout selector, errors, confirmations and reschedules).

@@ -15,5 +15,5 @@ export function useLocale(): Locale {
 
 export function useTranslation() {
   const locale = useLocale();
-  return (message: string) => translate(locale, message);
+  return (message: string, values?: Record<string, string | number>) => translate(locale, message, values);
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/lib/i18n/provider";
+
 import { ArrowDown, ArrowUp, Code2, Copy as DuplicateIcon, Ellipsis, Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useOptimistic, useRef, useState, useTransition } from "react";
@@ -36,6 +38,7 @@ const iconButton = "size-11 rounded-md text-muted-foreground md:size-9";
 
 /** The row's on/off switch: flips at once, then the server action confirms it. */
 export function EventTypeSwitch({ id, title, enabled }: { id: string; title: string; enabled: boolean }) {
+  const t = useTranslation();
   const [optimistic, setOptimistic] = useOptimistic(enabled);
   const [pending, startTransition] = useTransition();
   return (
@@ -43,7 +46,7 @@ export function EventTypeSwitch({ id, title, enabled }: { id: string; title: str
       <Switch
         checked={optimistic}
         disabled={pending}
-        aria-label={`${title} can be booked`}
+        aria-label={t("{name} can be booked", { name: title })}
         onCheckedChange={(checked) =>
           startTransition(async () => {
             setOptimistic(checked);
@@ -74,6 +77,7 @@ export function EventTypeRowMenu({
   first: boolean;
   last: boolean;
 }) {
+  const t = useTranslation();
   const [confirming, setConfirming] = useState(false);
   const [embedding, setEmbedding] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -87,7 +91,7 @@ export function EventTypeRowMenu({
           value={url}
           variant="ghost"
           size="icon"
-          aria-label={`Copy link to ${title}`}
+          aria-label={t("Copy link to {name}", { name: title })}
           className={iconButton}
         />
       ) : (
@@ -100,7 +104,7 @@ export function EventTypeRowMenu({
             type="button"
             variant="ghost"
             size="icon"
-            aria-label={`More actions for ${title}`}
+            aria-label={t("More actions for {name}", { name: title })}
             disabled={pending}
             className={iconButton}
           >
@@ -111,31 +115,31 @@ export function EventTypeRowMenu({
           <DropdownMenuItem asChild>
             <Link href={`/event-types/${id}`}>
               <Pencil aria-hidden />
-              Edit
+              {t("Edit")}
             </Link>
           </DropdownMenuItem>
           {embed && (
             <DropdownMenuItem onSelect={() => setEmbedding(true)}>
               <Code2 aria-hidden />
-              Embed
+              {t("Embed")}
             </DropdownMenuItem>
           )}
           <DropdownMenuItem onSelect={() => run(() => duplicateEventTypeAction(id))}>
             <DuplicateIcon aria-hidden />
-            Duplicate
+            {t("Duplicate")}
           </DropdownMenuItem>
           <DropdownMenuItem disabled={first} onSelect={() => run(() => moveEventTypeAction(id, "up"))}>
             <ArrowUp aria-hidden />
-            Move up
+            {t("Move up")}
           </DropdownMenuItem>
           <DropdownMenuItem disabled={last} onSelect={() => run(() => moveEventTypeAction(id, "down"))}>
             <ArrowDown aria-hidden />
-            Move down
+            {t("Move down")}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem variant="destructive" onSelect={() => setConfirming(true)}>
             <Trash2 aria-hidden />
-            Delete
+            {t("Delete")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -158,9 +162,9 @@ export function EventTypeRowMenu({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
             <AlertDialogAction variant="destructive" onClick={() => run(() => deleteEventTypeAction(id))}>
-              Delete event type
+              {t("Delete event type")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

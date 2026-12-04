@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/lib/i18n/provider";
+
 import { Copy, Plus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -21,9 +23,10 @@ function CopyDayButton({
   weekStart: number;
   onCopy: (targets: number[]) => void;
 }) {
+  const t = useTranslation();
   const [open, setOpen] = useState(false);
   const [targets, setTargets] = useState<number[]>([]);
-  const name = WEEKDAY_NAMES[weekday];
+  const name = t(WEEKDAY_NAMES[weekday]);
   const others = dayOrder(weekStart).filter((d) => d !== weekday);
   const toggle = (day: number, on: boolean) => setTargets((t) => (on ? [...t, day] : t.filter((d) => d !== day)));
 
@@ -40,7 +43,7 @@ function CopyDayButton({
           type="button"
           variant="ghost"
           size="icon"
-          aria-label={`Copy ${name} to other days`}
+          aria-label={t("Copy {name} to other days", { name })}
           className={ICON_BUTTON_CLASS}
         >
           <Copy aria-hidden />
@@ -48,7 +51,7 @@ function CopyDayButton({
       </PopoverTrigger>
       <PopoverContent align="end" className="w-60 gap-3 p-4">
         <p className="text-sm font-medium" id={`copy-${weekday}-title`}>
-          Copy {name}’s hours to
+          {t("Copy {name}’s hours to", { name })}
         </p>
         <ul className="flex flex-col gap-1" aria-labelledby={`copy-${weekday}-title`}>
           {others.map((day) => (
@@ -59,14 +62,14 @@ function CopyDayButton({
                 onCheckedChange={(v) => toggle(day, v === true)}
               />
               <Label htmlFor={`copy-${weekday}-${day}`} className="flex-1 font-normal">
-                {WEEKDAY_NAMES[day]}
+                {t(WEEKDAY_NAMES[day])}
               </Label>
             </li>
           ))}
         </ul>
         <div className="flex justify-between gap-2">
           <Button type="button" variant="ghost" className="h-9 rounded-md px-3" onClick={() => setTargets(others)}>
-            Select all
+            {t("Select all")}
           </Button>
           <Button
             type="button"
@@ -77,7 +80,7 @@ function CopyDayButton({
               setOpen(false);
             }}
           >
-            Apply
+            {t("Apply")}
           </Button>
         </div>
       </PopoverContent>
@@ -93,8 +96,9 @@ function DayRow(props: {
   onChange: (ranges: Range[]) => void;
   onCopy: (targets: number[]) => void;
 }) {
+  const t = useTranslation();
   const { weekday, ranges, onChange } = props;
-  const name = WEEKDAY_NAMES[weekday];
+  const name = t(WEEKDAY_NAMES[weekday]);
   const on = ranges.length > 0;
   const next = nextRange(ranges);
   const switchId = `day-${weekday}`;
@@ -110,7 +114,7 @@ function DayRow(props: {
         <Switch
           id={switchId}
           checked={on}
-          aria-label={`${name} available`}
+          aria-label={t("{name} available", { name })}
           onCheckedChange={(v) => onChange(v ? [{ start: "09:00", end: "17:00" }] : [])}
         />
         <label htmlFor={switchId} className={cn("cursor-pointer text-sm font-medium", !on && "text-muted-foreground")}>
@@ -123,13 +127,13 @@ function DayRow(props: {
             <RangeRow
               key={i}
               range={range}
-              label={`${name} range ${i + 1}`}
+              label={t("{name} range {index}", { name, index: i + 1 })}
               onChange={(r) => onChange(ranges.map((x, j) => (j === i ? r : x)))}
               onRemove={() => onChange(ranges.filter((_, j) => j !== i))}
             />
           ))
         ) : (
-          <span className="hidden pt-2 text-sm text-muted-foreground md:block">Unavailable</span>
+          <span className="hidden pt-2 text-sm text-muted-foreground md:block">{t("Unavailable")}</span>
         )}
       </div>
       <div className="flex gap-0.5">
@@ -137,7 +141,7 @@ function DayRow(props: {
           type="button"
           variant="ghost"
           size="icon"
-          aria-label={`Add hours on ${name}`}
+          aria-label={t("Add hours on {name}", { name })}
           disabled={!next}
           onClick={() => next && onChange([...ranges, next])}
           className={ICON_BUTTON_CLASS}

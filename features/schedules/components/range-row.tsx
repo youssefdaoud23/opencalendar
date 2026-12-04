@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/lib/i18n/provider";
+
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TimePicker } from "@/components/ui/time-picker";
@@ -11,10 +13,11 @@ export const ICON_BUTTON_CLASS = "size-11 rounded-md text-muted-foreground md:si
 
 /** One "start – end" range with its remove button; `label` names the controls ("Monday range 1"). */
 export function RangeRow(props: { range: Range; label: string; onChange: (r: Range) => void; onRemove: () => void }) {
+  const t = useTranslation();
   return (
     <div className="flex items-center gap-2">
       <TimePicker
-        aria-label={`${props.label} start`}
+        aria-label={t("{name} start", { name: props.label })}
         value={props.range.start}
         onValueChange={(start) => props.onChange({ ...props.range, start })}
         className={TIME_CLASS}
@@ -23,7 +26,7 @@ export function RangeRow(props: { range: Range; label: string; onChange: (r: Ran
         –
       </span>
       <TimePicker
-        aria-label={`${props.label} end`}
+        aria-label={t("{name} end", { name: props.label })}
         value={props.range.end}
         onValueChange={(end) => props.onChange({ ...props.range, end })}
         className={TIME_CLASS}
@@ -32,7 +35,7 @@ export function RangeRow(props: { range: Range; label: string; onChange: (r: Ran
         type="button"
         variant="ghost"
         size="icon"
-        aria-label={`Remove ${props.label}`}
+        aria-label={t("Remove {name}", { name: props.label })}
         onClick={props.onRemove}
         className={ICON_BUTTON_CLASS}
       >

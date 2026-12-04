@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/lib/i18n/provider";
+
 import { Clock, MapPin, Search } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -36,11 +38,12 @@ function FilterBar({
   query: string;
   onQuery: (q: string) => void;
 }) {
+  const t = useTranslation();
   return (
     <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-4">
       <div
         role="group"
-        aria-label="Filter"
+        aria-label={t("Filter")}
         className="grid grid-cols-4 gap-0.5 rounded-[10px] bg-muted p-[3px] md:flex"
       >
         {EVENT_TYPE_FILTERS.map(({ value, label }) => {
@@ -70,8 +73,8 @@ function FilterBar({
           type="search"
           value={query}
           onChange={(e) => onQuery(e.target.value)}
-          aria-label="Search event types"
-          placeholder="Search event types"
+          aria-label={t("Search event types")}
+          placeholder={t("Search event types")}
           className="h-11 rounded-md border-input bg-card pl-9 text-sm md:h-10 dark:bg-card"
         />
       </div>
@@ -80,6 +83,7 @@ function FilterBar({
 }
 
 function Row({ row, first, last, appUrl }: { row: EventTypeListRow; first: boolean; last: boolean; appUrl: string }) {
+  const t = useTranslation();
   const off = row.status === "off";
   return (
     <li className="flex flex-col gap-2 px-4 py-4 not-first:border-t not-first:border-border md:grid md:grid-cols-[minmax(0,1fr)_110px_36px_76px] md:items-center md:gap-4 md:px-5">
@@ -112,14 +116,14 @@ function Row({ row, first, last, appUrl }: { row: EventTypeListRow; first: boole
           </span>
           <span className="flex min-w-0 items-center gap-1.5">
             <MapPin aria-hidden className="size-3.5 shrink-0" />
-            <span className="truncate">{row.location}</span>
+            <span className="truncate">{t(row.location)}</span>
           </span>
         </div>
       </div>
       <div className="flex items-center justify-between gap-3 md:contents">
         <div className="flex items-baseline gap-1.5 md:flex-col md:items-end md:gap-0.5">
           <span className="text-sm font-semibold tabular-nums">{row.week.value}</span>
-          <span className="text-xs text-muted-foreground">{row.week.label}</span>
+          <span className="text-xs text-muted-foreground">{t(row.week.label)}</span>
         </div>
         <div className="flex items-center gap-2 md:contents">
           <EventTypeSwitch id={row.id} title={row.title} enabled={!off} />
@@ -140,6 +144,7 @@ function Row({ row, first, last, appUrl }: { row: EventTypeListRow; first: boole
 
 /** The host's event types with a status filter and search (both client-side over the loaded list). */
 export function EventTypeList({ rows, appUrl }: { rows: EventTypeListRow[]; appUrl: string }) {
+  const t = useTranslation();
   const [filter, setFilter] = useState<EventTypeFilter>("all");
   const [query, setQuery] = useState("");
   const visible = filterRows(rows, filter, query);
@@ -148,9 +153,9 @@ export function EventTypeList({ rows, appUrl }: { rows: EventTypeListRow[]; appU
   return (
     <>
       <FilterBar filter={filter} counts={filterCounts(rows)} onFilter={setFilter} query={query} onQuery={setQuery} />
-      <Card className="gap-0 overflow-hidden py-0" aria-label="Your event types" role="region">
+      <Card className="gap-0 overflow-hidden py-0" aria-label={t("Your event types")} role="region">
         {visible.length === 0 ? (
-          <p className="px-5 py-8 text-center text-sm text-muted-foreground">No event types match.</p>
+          <p className="px-5 py-8 text-center text-sm text-muted-foreground">{t("No event types match.")}</p>
         ) : (
           <ul>
             {visible.map((row) => {
@@ -160,8 +165,7 @@ export function EventTypeList({ rows, appUrl }: { rows: EventTypeListRow[]; appU
           </ul>
         )}
         <p className="border-t border-border bg-background px-4 py-3 text-xs text-muted-foreground md:px-5">
-          Change the order on your page with Move up and Move down in each event type’s menu. Hidden event types can
-          still be booked by their direct link.
+          {t("Change the order on your page with Move up and Move down in each event type’s menu. Hidden event types can still be booked by their direct link.")}
         </p>
       </Card>
     </>

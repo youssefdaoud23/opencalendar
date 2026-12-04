@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/lib/i18n/provider";
+
 import { type ReactNode, useActionState, useState } from "react";
 import { FormField } from "@/components/form-field";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -31,6 +33,7 @@ export function ScheduleEditor(props: {
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
   children?: ReactNode;
 }) {
+  const t = useTranslation();
   const [form, setForm] = useState<ScheduleForm>(props.initial);
   const [saved, setSaved] = useState<ScheduleForm>(props.initial);
   const [state, action, pending] = useActionState(async (prev: ActionState, formData: FormData) => {
@@ -62,7 +65,7 @@ export function ScheduleEditor(props: {
       <input type="hidden" name="payload" value={JSON.stringify(form)} />
       <Card role="region" aria-labelledby="weekly-hours" className="gap-0 py-0">
         <div className="flex flex-col gap-4 border-b border-border px-4 py-5 md:flex-row md:items-start md:px-6">
-          <FormField label="Name" htmlFor="name" error={errors.name} className="flex-1 gap-1.5">
+          <FormField label={t("Name")} htmlFor="name" error={errors.name} className="flex-1 gap-1.5">
             <Input
               id="name"
               value={form.name}
@@ -72,7 +75,7 @@ export function ScheduleEditor(props: {
               className="h-11 rounded-md bg-card md:h-10"
             />
           </FormField>
-          <FormField label="Time zone" htmlFor="timeZone" error={errors.timeZone} className="gap-1.5 md:w-[280px]">
+          <FormField label={t("Time zone")} htmlFor="timeZone" error={errors.timeZone} className="gap-1.5 md:w-[280px]">
             <Combobox
               id="timeZone"
               options={timeZoneOptions(props.timeZones)}
@@ -85,7 +88,7 @@ export function ScheduleEditor(props: {
           </FormField>
         </div>
         <h2 id="weekly-hours" className="px-4 pt-[18px] pb-1.5 text-base font-semibold md:px-6">
-          Weekly hours
+          {t("Weekly hours")}
         </h2>
         <WeeklyHours
           rules={form.rules}
@@ -115,7 +118,7 @@ export function ScheduleEditor(props: {
             </p>
           ) : (
             <p className="flex-1 basis-full text-[13px] text-muted-foreground md:basis-0">
-              Changes apply to times offered from now on; existing bookings stay as they are.
+              {t("Changes apply to times offered from now on; existing bookings stay as they are.")}
             </p>
           )}
           <Button
@@ -125,11 +128,11 @@ export function ScheduleEditor(props: {
             disabled={!dirty || pending}
             onClick={() => setForm(saved)}
           >
-            Discard
+            {t("Discard")}
           </Button>
           <Button type="submit" disabled={pending} className="h-11 flex-1 rounded-md px-4 md:h-10 md:flex-none">
             {pending && <Spinner />}
-            {pending ? "Saving…" : "Save schedule"}
+            {t(pending ? "Saving…" : "Save schedule")}
           </Button>
         </div>
       </Card>
