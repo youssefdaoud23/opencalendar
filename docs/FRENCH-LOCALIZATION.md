@@ -23,6 +23,11 @@
 - Verification, password reset and magic-link emails now use the recipient’s saved locale or the instance default, with French subject, body, CTA, expiry and link instructions. Existing queued payloads remain readable because the locale field is optional. Added French account-email rendering coverage; English fallback retained.
 - Booking notifications, reminders, provider reconnect emails and remaining UI areas still need translation and verification.
 
+## Phase 5 — Russian preview and shared catalogs
+
+- Central locale registry supports en/tr/fr/ru, including profile validation, default locale and backward-compatible queued email payloads. French and Russian catalogs are separate files. Russian is experimental; missing labels fall back to English and existing French UI is preserved.
+- Added French/Russian public event list, layout selector and cancellation controls. Added normalization and Russian profile validation tests. Full UI, emails and test execution remain in progress.
+
 ## Remaining work
 
 - Complete all dashboard, availability, administration, integration, event editing and public booking screens (including layout selector, errors, confirmations and reschedules).

@@ -33,7 +33,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const instanceTheme = themeCss(settings.theme, settings.radius);
   return (
     <html
-      lang={locale === "fr" ? "fr" : "en"}
+      lang={locale === "tr" ? "en" : locale}
       suppressHydrationWarning
       data-default-theme={settings.defaultTheme}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}

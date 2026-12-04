@@ -6,6 +6,10 @@ describe("French localization", () => {
     expect(normalizeLocale("fr-FR")).toBe("fr");
     expect(normalizeLocale("TR-tr")).toBe("tr");
     expect(normalizeLocale("de")).toBeUndefined();
+    expect(normalizeLocale("ru-RU")).toBe("ru");
+    expect(browserLocale("ru-RU,en;q=0.8")).toBe("ru");
+    expect(translate("ru", "Teams")).toBe("Команды");
+    expect(translate("ru", "Unknown custom title")).toBe("Unknown custom title");
   });
   it("honors browser preferences and quality weights", () => {
     expect(browserLocale("en;q=0.5,fr-FR;q=0.9")).toBe("fr");

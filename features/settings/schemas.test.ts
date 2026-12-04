@@ -46,6 +46,7 @@ describe("profileSettingsSchema (ADM-005)", () => {
 
   it("accepts French", () => {
     expect(profileSettingsSchema.parse({ ...valid, locale: "fr" }).locale).toBe("fr");
+    expect(profileSettingsSchema.parse({ ...valid, locale: "ru" }).locale).toBe("ru");
   });
 
   it("accepts UTC", () => {

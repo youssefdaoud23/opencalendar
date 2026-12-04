@@ -1,5 +1,7 @@
 "use client";
 
+import { LOCALE_LABELS } from "@/lib/i18n/config";
+
 import { useTranslation } from "@/lib/i18n/provider";
 
 import { useActionState, useState } from "react";
@@ -23,7 +25,7 @@ import { SettingsSection, settingsCardClass } from "./settings-section";
 
 const FORM_ID = "profile-settings";
 const WEEK_START_LABELS: Record<number, string> = { 0: "Sunday", 1: "Monday", 6: "Saturday" };
-const LOCALE_LABELS: Record<string, string> = { en: "English", tr: "Türkçe", fr: "Français" };
+
 /** Design field height: 40px, 8px corners. */
 const FIELD_CLASS = "h-10 rounded-md";
 const fieldsCardClass = cn(settingsCardClass, "flex flex-col gap-5 p-4 md:px-6 md:py-5");

@@ -1,3 +1,4 @@
+import { LOCALES } from "@/lib/i18n/config";
 import { z } from "zod";
 import { EmbedOriginsError, parseEmbedAllowedOrigins } from "@/lib/security/csp";
 
@@ -41,7 +42,7 @@ const baseSchema = z.object({
     .string()
     .url()
     .transform((value) => value.replace(/\/+$/, "")),
-  DEFAULT_LOCALE: z.preprocess(emptyToUndefined, z.enum(["en", "fr", "tr"]).default("en")),
+  DEFAULT_LOCALE: z.preprocess(emptyToUndefined, z.enum(LOCALES).default("en")),
   AUTH_SECRET: z.string().min(32, "must be at least 32 characters"),
   ENCRYPTION_KEY: base64Key32,
   ENCRYPTION_KEY_PREVIOUS: z.preprocess(emptyToUndefined, base64Key32.optional()),

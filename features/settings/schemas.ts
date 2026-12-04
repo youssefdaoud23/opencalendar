@@ -9,7 +9,8 @@ const RESERVED_USERNAMES = new Set([
 
 const SUPPORTED_TIME_ZONES = new Set([...Intl.supportedValuesOf("timeZone"), "UTC"]);
 
-export const LOCALES = ["en", "tr", "fr"] as const;
+import { LOCALES } from "@/lib/i18n/config";
+export { LOCALES } from "@/lib/i18n/config";
 export const WEEK_STARTS = [0, 1, 6] as const; // Sunday, Monday, Saturday
 export const TIME_FORMATS = [12, 24] as const;
 export const THEMES = ["system", "light", "dark"] as const;
